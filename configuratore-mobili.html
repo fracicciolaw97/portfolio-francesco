@@ -35,6 +35,11 @@ header p{margin:6px 0 0;color:var(--mute);font-size:15px;max-width:62ch}
 <h1>Configuratore mobili su misura</h1><p>Dall'armadio alla cucina: scegli il mobile, le misure e l'interno, e lo vedi in 3D.</p>
 </header>
 
+<section id="esempi" aria-label="Esempi"><style>
+#esempi{max-width:1360px;margin:0 auto 14px;padding:0 20px}#esempi h2{margin:0 0 8px;font-size:15px;font-weight:700;color:var(--mute)}
+#esempi .chip{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:#fff;font-weight:700;font-size:14px;white-space:nowrap}#stili{display:flex;flex-wrap:wrap;gap:8px}
+@media(max-width:980px){#esempi{padding-inline:14px}#stili{flex-wrap:nowrap;overflow-x:auto;scroll-snap-type:x proximity;margin-inline:-14px;padding:3px 14px 8px;scrollbar-width:none}#stili::-webkit-scrollbar{display:none}#esempi .chip{flex:none;scroll-snap-align:center}}
+</style><h2>Parti da un esempio</h2><div id="stili"></div></section>
 <div class="app"><style>
 .app{max-width:1360px;margin:auto;padding:0 20px 48px;display:grid;grid-template-columns:minmax(0,1.55fr) minmax(340px,1fr);gap:24px;align-items:start}
 .view{position:sticky;top:16px}
@@ -118,8 +123,6 @@ h3{margin:0;font-size:14px;font-weight:700;color:var(--mute)}
 #dist{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}#dist th{text-align:left;color:var(--mute);font-size:13px}#dist td,#dist th{padding:7px 6px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}#dist :is(td,th):last-child{text-align:right;padding-right:0}#dist td:nth-child(2){white-space:nowrap}
 </style>
 
-<section class="sec" aria-label="Stili pronti"><div class="body" style="padding-top:16px"><h3>Parti da un esempio</h3><div class="chips" id="stili"></div></div></section>
-
 <details class="sec" open><summary><b>Mobile</b><span class="val" id="v0"></span></summary><div class="body">
 <div class="cards" id="mobili" role="radiogroup" aria-label="Che mobile"></div></div></details>
 
@@ -199,9 +202,22 @@ h3{margin:0;font-size:14px;font-weight:700;color:var(--mute)}
 #bar{position:fixed;z-index:20;left:50%;bottom:12px;transform:translateX(-50%);width:min(620px,calc(100% - 20px));display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:18px;padding:10px 10px 10px 18px;box-shadow:0 12px 34px rgba(0,0,0,.35)}
 #bar div{flex:1;line-height:1.25}#bP{display:block;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}#bN{font-size:13px;color:#c9ced6}#bar.ril #bN{color:#ffb48f;font-weight:700}
 #bar a{min-height:44px;display:grid;place-items:center;padding:0 16px;border-radius:12px;background:var(--acc);color:#fff;font-weight:800;text-decoration:none}
-.app{padding-bottom:110px}#prezzo{scroll-margin-top:16px}@media(max-width:980px){#prezzo{scroll-margin-top:calc(50vh + 20px)}}
+.app{padding-bottom:110px}#prezzo,#listino{scroll-margin-top:16px}
+@media(max-width:980px){#stage{height:40vh!important;height:40svh!important;min-height:250px!important}#prezzo,#listino{scroll-margin-top:calc(max(40vh,250px) + 22px)}
+#bar{bottom:calc(8px + env(safe-area-inset-bottom));padding:7px 7px 7px 16px;border-radius:16px}#bP{font-size:18px}}
+@media(min-width:981px){#bar{left:auto;transform:none;right:max(20px,calc((100vw - 1360px)/2 + 20px));width:min(420px,36vw)}#stage{height:min(68vh,780px)!important}}
+.senza small,.senza #pV,.senza #pR{display:none!important}
+#lis details{border-top:1px solid var(--line)}#lis summary{padding:8px 0;min-height:48px}#lis summary b{font-size:15px;white-space:normal}#lis .g{padding-bottom:16px}#lis .f{justify-content:flex-end}
 </style><h2>Prezzo indicativo</h2><p id="pP"></p><p class="warn" id="pR" hidden></p><ul id="pV"></ul>
-<p class="note"><span id="pE">Listino di esempio.</span> IVA inclusa. Esclusi trasporto, montaggio, elettrodomestici, lavabi e rubinetti. Il preventivo definitivo lo fa chi costruisce il mobile.</p></section>
+<p class="info" id="pE"></p>
+<p class="note">IVA inclusa. Esclusi trasporto, montaggio, elettrodomestici, lavabi e rubinetti. Il preventivo definitivo lo fa chi costruisce il mobile.</p></section>
+
+<details class="sec" id="listino"><summary><b>Listino dell'azienda</b><span class="val" id="v10"></span></summary><div class="body">
+<p class="note" style="font-size:15px">Sei un falegname? Metti qui i tuoi prezzi di vendita, IVA inclusa: totale e differenze si aggiornano subito. Restano su questo dispositivo.</p>
+<label class="chk"><input type="checkbox" id="mostraP" checked>Mostra i prezzi ai clienti</label>
+<div id="lis"></div>
+<div class="two" style="margin:0"><button class="btn" type="button" id="lcp">Copia il listino</button><button class="btn" type="button" id="lre" style="background:var(--soft);color:var(--ink);border:1px solid var(--line)">Torna ai prezzi demo</button></div>
+<p class="note" id="lo2" aria-live="polite"></p></div></details>
 <section class="sum" aria-label="Riepilogo"><h2>Riepilogo</h2><ul id="sum"></ul><div class="two"><button class="btn" type="button" id="cp">Copia riepilogo</button><a class="btn w" id="wa" target="_blank" rel="noopener" href="https://wa.me/393206284663">Invia su WhatsApp</a></div><p id="cpok" class="note" style="color:#c9ced6;text-align:center;margin-top:8px;min-height:20px" aria-live="polite"></p></section>
 
 <details class="sec"><summary><b>Distinta dei pannelli</b><span class="val" id="v8"></span></summary><div class="body">
@@ -1385,10 +1401,9 @@ const $=i=>document.getElementById(i),clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const mk=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 
 
-/* ================= LISTINO DI ESEMPIO: metti qui i tuoi prezzi =================
+/* ================= LISTINO DIMOSTRATIVO: qui i prezzi veri dell'azienda =================
    Prezzi di VENDITA al cliente, IVA inclusa, in euro. Chiunque apra la pagina puo' leggerli:
    non scrivere costi di acquisto o ricarichi. */
-const ESEMPIO=true; /* metti false quando i prezzi sono i tuoi: spariscono le scritte 'di esempio' */
 const PREZZI={
  struttura:{lino:60,bia:55,rov:85,noc:90,ant:60}, /* al m2 */
  schienale:22, /* al m2 */
@@ -1608,6 +1623,23 @@ function distinta(L){const m=new Map(),area={};L.wings.forEach(g=>{const put=(n,
   g.doors.forEach(d=>put(d.up?'Anta sopralzo':d.fr==='dr'?'Frontale cassettone':d.fr?'Ribalta':g.id===2?'Anta pensile':g.id===3?'Anta colonna':'Anta',[d.w,Math.max(d.tl,d.tr)-d.b,TA],'fro'))});
  return{list:[...m.values()],area}}
 
+/* ---------- listino modificabile ---------- */
+const VOCI=[["Struttura interna, al m²",[['struttura.lino','Effetto lino'],['struttura.bia','Bianca'],['struttura.ant','Antracite'],['struttura.rov','Rovere'],['struttura.noc','Noce'],['schienale','Schienale']]],
+ ["Ante e parti a vista, al m²",[['fronti.laccato','Laccato'],['fronti.materico','Materico'],...LEG.map(l=>['fronti.'+l.k,l.n]),['vetro','Vetro e alluminio'],['specchio','Specchio']]],
+ ["Lavorazione delle ante, in più al m²",[...MOD.filter(m=>['cor','due','dog','can','pag'].includes(m.k)).map(m=>['modello.'+m.k,m.n]),['aspetto.sa','Laccato satinato'],['aspetto.lu','Laccato lucido'],['suRichiesta','Colore su richiesta']]],
+ ["Piani, al m²",[['piano.leg','Rovere'],['piano.mar','Marmo chiaro'],['piano.pie','Pietra scura'],['piano.bia','Quarzo bianco'],['piano.cus','Cuscino']]],
+ ["Ferramenta e accessori, al pezzo",[['anta','Cerniere per anta'],['scorrevole','Binario per anta'],['cassetto','Cassetto'],['ribalta','Ribalta'],['ammortizzata','Chiusura ammortizzata'],['led','Luci LED, a vano'],['appenderia','Appenderia, al metro'],...MAN.map(m=>['maniglia.'+m.k,m.k==='nes'?'Apertura a pressione':'Maniglia: '+m.n.toLowerCase()]),['appoggio.pie','Piedini, a mobile'],['appoggio.sos','Fissaggio sospeso'],['specchiera','Specchio sopra']]],
+ ["Manodopera",[['lavoroFisso','Fisso a mobile'],['lavoroVano','Per ogni vano']]]];
+const DEMO=JSON.parse(JSON.stringify(PREZZI)),leggi=(o,p)=>p.split('.').reduce((a,k)=>a[k],o),scrivi=(p,v)=>{const k=p.split('.'),u=k.pop();k.reduce((a,x)=>a[x],PREZZI)[u]=v},TUTTE=VOCI.flatMap(g=>g[1]);
+const mio=()=>TUTTE.some(([p])=>leggi(PREZZI,p)!==leggi(DEMO,p)),okN=v=>typeof v==='number'&&isFinite(v)&&v>=0&&v<100000;
+$('lis').innerHTML=VOCI.map(([n,v])=>`<details><summary><b>${n}</b></summary><div class="g">${v.map(([p,l])=>`<label class="f">${l}<input type="number" inputmode="decimal" min="0" step="1" id="l_${p.replace('.','_')}" data-p="${p}"></label>`).join('')}</div></details>`).join('');
+const riempi=()=>document.querySelectorAll('#lis input').forEach(e=>e.value=leggi(PREZZI,e.dataset.p));
+try{const x=JSON.parse(localStorage.getItem('mobili-listino')||'{}');TUTTE.forEach(([p])=>{if(okN(x[p]))scrivi(p,x[p])});if(x.mostra===false)$('mostraP').checked=false}catch(e){}
+riempi();
+const salvaL=()=>{const x={mostra:$('mostraP').checked};TUTTE.forEach(([p])=>{if(leggi(PREZZI,p)!==leggi(DEMO,p))x[p]=leggi(PREZZI,p)});try{localStorage.setItem('mobili-listino',JSON.stringify(x))}catch(e){}};
+$('listino').addEventListener('input',e=>{const p=e.target.dataset.p;if(p){const v=e.target.value===''?NaN:+e.target.value;scrivi(p,okN(v)?v:leggi(DEMO,p))}salvaL()});
+$('lis').addEventListener('change',riempi);
+
 /* ---------- prezzo ---------- */
 const legnoM2=s=>by(LEG,s.fin)?PREZZI.fronti[s.fin]:by(MTR,s.fin)?PREZZI.fronti.materico:PREZZI.fronti.laccato+PREZZI.aspetto[s.asp]+(s.fin==='cu'?PREZZI.suRichiesta:0);
 function prezzo(s,L){const P=PREZZI,f=legnoM2(s),v={str:0,fro:0,pia:0,fer:0,lav:P.lavoroFisso};
@@ -1672,9 +1704,9 @@ function summary(s,L){const t=s.tipo,sl=inc(t),nd=L.wings.reduce((a,g)=>a+g.door
  R.push(['Contiene',[mets&&`${it(mets)} m di appenderia`,nrip&&plur(nrip,'ripiano','ripiani'),ncas&&plur(ncas,'cassetto','cassetti')].filter(Boolean).join(', ')||'vano libero']);
  const ac=[s.led&&'luci LED',s.amm&&'chiusura ammortizzata'].filter(Boolean).join(', ');if(ac)R.push(['Accessori',ac]);
  const pr=prezzo(s,L),fa=fascia(s,pr.tot),mo=rilievo(s),fTxt=`${eur(fa[0])}-${eur(fa[1])} €`;varianti(s,pr.tot);
- R.push(['Prezzo',`${fTxt}, ${ESEMPIO?'listino di esempio':'indicativo'}`]);if(mo.length)R.push(['Rilievo',`da fare sul posto: ${mo.join(', ')}`]);
- prezzoTxt=fTxt;$('bP').textContent=$('pP').textContent=fTxt;$('bN').textContent=(ESEMPIO?'Prezzo di esempio':'Prezzo indicativo')+(mo.length?', serve il rilievo':'');$('bar').classList.toggle('ril',!!mo.length);$('pR').hidden=!mo.length;$('pR').textContent=`Serve il rilievo sul posto (${mo.join(', ')}). La fascia è più ampia e il prezzo definitivo arriva dopo le misure.`;
- $('pE').hidden=!ESEMPIO;$('pV').textContent='';[['str','Struttura interna'],['fro','Ante e parti a vista'],['pia','Piano'],['fer','Ferramenta e accessori'],['lav','Lavorazione']].forEach(([k,n])=>{if(pr.v[k]<1)return;const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=n;b.textContent=`circa ${eur(Math.round(pr.v[k]/10)*10)} €`;li.append(a,b);$('pV').append(li)});
+ const ms=$('mostraP').checked,mi=mio();document.body.classList.toggle('senza',!ms);R.push(['Prezzo',ms?`${fTxt}, ${mi?'indicativo':'dimostrativo'}`:'su preventivo']);if(mo.length)R.push(['Rilievo',`da fare sul posto: ${mo.join(', ')}`]);
+ prezzoTxt=ms?fTxt:'su preventivo';$('bP').textContent=$('pP').textContent=ms?fTxt:'Prezzo su preventivo';$('v10').textContent=mi?'Personalizzato':'Demo, da personalizzare';$('bN').textContent=mo.length?(ms&&!mi?'Prezzo demo, più rilievo':'Da confermare con il rilievo'):ms?(mi?'Con il listino dell\'azienda':'Prezzo demo, listino modificabile'):'Lo calcola l\'azienda';$('bar').classList.toggle('ril',!!mo.length);$('pR').hidden=!mo.length;$('pR').textContent=`Serve il rilievo sul posto (${mo.join(', ')}). La fascia è più ampia e il prezzo definitivo arriva dopo le misure.`;
+ $('pE').hidden=mi&&ms;$('pE').textContent=ms?'Cifre dimostrative: nella versione definitiva si usa il listino vero dell\'azienda. Puoi già provarlo in Listino dell\'azienda.':'I clienti vedono la configurazione e chiedono il preventivo, senza cifre.';$('pV').textContent='';[['str','Struttura interna'],['fro','Ante e parti a vista'],['pia','Piano'],['fer','Ferramenta e accessori'],['lav','Lavorazione']].forEach(([k,n])=>{if(pr.v[k]<1)return;const li=document.createElement('li'),a=document.createElement('span'),b=document.createElement('b');a.textContent=n;b.textContent=`circa ${eur(Math.round(pr.v[k]/10)*10)} €`;li.append(a,b);$('pV').append(li)});
  $('sum').textContent='';R.forEach(([a,b])=>{const li=document.createElement('li'),x=document.createElement('b'),y=document.createElement('span');x.textContent=a;y.textContent=b;li.append(x,y);$('sum').append(li)});
  sumText=R.map(r=>r.join(': ')).join('\n');$('wa').href='https://wa.me/393206284663?text='+encodeURIComponent((rilievo(s).length?'Vorrei un rilievo sul posto per questo mobile\n':'Vorrei un preventivo per questo mobile\n')+sumText);
  para($('mis'),[t==='nic'||t==='mur'?'Misura larghezza e altezza in tre punti e inserisci la più piccola: i muri sono quasi sempre storti.':'',`Profondità utile dentro: circa ${Math.round(L.Dc-10)} mm.`,s.ap==='bat'&&dmax?`Davanti servono almeno ${Math.round(dmax/10)*10} mm liberi per aprire le ante${ncas?', o quanto la profondità per i cassetti':''}, più lo spazio per passare.`:s.ap==='sco'?'Le scorrevoli non occupano spazio davanti, ma si apre solo una parte alla volta.':'',t==='ang'&&`Nell'angolo resta chiuso uno spazio di circa ${s.D} × ${s.D} mm: con chi costruisce si può valutare come sfruttarlo.`]);
@@ -1713,6 +1745,8 @@ function drawCasa(){try{localStorage.setItem('armadi-casa',JSON.stringify(casa))
 $('agg').addEventListener('click',()=>{const s=St();casa.push({n:$('nome').value.trim()||by(MOB,s.mob).n+' '+(casa.length+1),d:`${by(MOB,s.mob).n}, ${s.W} × ${s.H}, ${finName(s)}, ${prezzoTxt}`,t:sumText,c:cfg()});$('nome').value='';drawCasa()});
 $('cpl').addEventListener('click',()=>copia(casa.map(d=>`${d.n.toUpperCase()}\n${d.t}`).join('\n\n'),'lok','Elenco copiato'));
 drawCasa();
+$('lcp').addEventListener('click',()=>copia('Listino in euro, IVA inclusa\n'+VOCI.map(([n,v])=>`\n${n}\n`+v.map(([p,l])=>`${l}: ${leggi(PREZZI,p)}`).join('\n')).join('\n'),'lo2','Listino copiato'));
+$('lre').addEventListener('click',()=>{TUTTE.forEach(([p])=>scrivi(p,leggi(DEMO,p)));riempi();salvaL();update()});
 
 function start3d(){
 const T=THREE,stage=$('stage'),cv=$('c');
