@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,interactive-widget=resizes-content">
+<meta name="robots" content="noindex">
+<title>Wood Art, mobili su misura (bozza)</title>
+<meta name="description" content="Bozza dimostrativa: crea il mobile su misura, lo vedi in 3D con una fascia di prezzo e chiedi il preventivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c211d;--mute:#4d564f;--acc:#2f5a3f;--accs:#254a33;--campo:#e9ece4;--linea:#d3d8cd}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;font:16px/1.55 Inter,system-ui,sans-serif;color:var(--ink);background:#fff;overflow-x:clip}
+h1,h2,h3{font-family:'Plus Jakarta Sans',Inter,sans-serif;font-weight:800;line-height:1.1;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}button,input{font:inherit;color:inherit}button{cursor:pointer}
+.w{max-width:1200px;margin:auto;padding:0 20px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.b{min-height:52px;display:inline-flex;align-items:center;justify-content:center;padding:0 24px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:600;font-size:17px;text-decoration:none}.b:hover{background:var(--accs)}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style></head><body>
+
+<header><style>
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--linea)}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px}
+.nome{font:800 22px 'Plus Jakarta Sans',Inter,sans-serif;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+header nav{display:flex;gap:26px}header nav a{color:var(--mute);text-decoration:none;font-weight:500;min-height:44px;display:inline-flex;align-items:center}header nav a:hover{color:var(--acc)}
+header .tel{min-height:44px;font-size:15px;padding:0 16px}
+@media(max-width:820px){header nav{display:none}}
+</style><div class="w"><a class="nome" href="#">Wood Art</a><nav aria-label="Menu"><a href="#configuratore">Configuratore</a><a href="#facciamo">Cosa facciamo</a><a href="#passi">Come funziona</a></nav><a class="b tel" href="#contatti">Contatti</a></div></header>
+
+<main>
+<section id="configuratore"><style>
+#configuratore{background:var(--campo);padding:52px 0}
+.gr{display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1.14fr);gap:48px;align-items:center}
+.gr h1{font-size:clamp(32px,3.9vw,50px);line-height:1.06}
+.sot{font-size:18px;color:var(--mute);margin:14px 0 24px;max-width:36ch}
+.vai{font-size:18px;min-height:56px}
+.dillo{margin-top:22px}.dillo label{display:block;font-weight:600;margin-bottom:7px}
+.dillo div{display:flex;gap:8px;background:#fff;border-radius:14px;padding:6px}
+.dillo input{flex:1;height:48px;border:0;background:none;padding:0 12px;font-size:16px;border-radius:10px}.dillo button{width:52px;height:48px;border:0;border-radius:10px;background:var(--ink);color:#fff;display:grid;place-items:center;flex:none}.dillo svg{width:22px}
+.nota{font-size:14px;color:var(--mute);margin-top:12px;max-width:48ch}
+.foto{position:relative;display:block;width:100%;border:0;padding:0;background:none;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -28px rgba(28,33,29,.55)}
+.foto img{display:block;width:100%;height:auto;aspect-ratio:1100/720;object-fit:cover}
+.pz{position:absolute;left:16px;bottom:16px;display:grid;text-align:left;background:#fff;border-radius:14px;padding:10px 18px 12px;line-height:1.25;font-weight:600;font-size:15px}
+.pz b{font:800 27px/1.15 'Plus Jakarta Sans',Inter,sans-serif;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}.pz small{font-size:13px;font-weight:500;color:var(--mute)}
+.tb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.tb button{border:2px solid transparent;border-radius:14px;background:#fff;padding:4px 4px 7px;font-weight:600;font-size:14px}.tb img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:9px;margin-bottom:5px}.tb [aria-pressed=true]{border-color:var(--acc)}
+#cfg{display:none;margin-top:36px;border-radius:22px;overflow:hidden;background:#f2f3f5;box-shadow:0 20px 45px -18px rgba(28,33,29,.4);scroll-margin-top:72px}#cfg.on{display:block}
+.box{height:min(860px,calc(100vh - 90px));min-height:600px;display:flex;flex-direction:column}.box iframe{display:block;width:100%;flex:1;min-height:0;border:0}
+.br{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:#fff;border-bottom:1px solid var(--linea);flex:none}.br .b{min-height:44px;font-size:15px;padding:0 16px}.br button{min-height:44px;border:0;border-radius:10px;background:#eef0eb;font-weight:600;padding:0 16px}
+@media(max-width:900px){#configuratore{padding:22px 0 34px}.gr{grid-template-columns:minmax(0,1fr);gap:0}.tx{display:contents}.gr h1{order:1;font-size:31px}.sot{order:2;font-size:16px;margin:8px 0 14px;max-width:none}.vt{order:3}.vai{order:4;width:100%;margin-top:14px}.dillo{order:5;margin-top:16px}.nota{order:6}
+.foto{border-radius:16px}.foto img{aspect-ratio:4/3}.pz{left:10px;bottom:10px;padding:8px 13px 9px}.pz b{font-size:23px}.tb{gap:7px;margin-top:9px}.tb button{font-size:13px}
+#cfg.on{position:fixed;inset:0;z-index:50;margin:0;border-radius:0}.box{height:100vh;height:100dvh;min-height:0}body.fermo{overflow:hidden}}
+</style>
+<div class="w gr"><div class="tx"><h1>Il tuo mobile su misura, con il prezzo subito</h1>
+<p class="sot">Scegli misure, legno e interni. Lo vedi in 3D e il prezzo cambia a ogni scelta.</p>
+<button class="b vai" type="button" id="vai">Calcola il prezzo</button>
+<form class="dillo" id="dillo" autocomplete="off"><label for="frase">Oppure descrivilo all'assistente AI</label><div><input id="frase" type="text" maxlength="400" enterkeyhint="send" placeholder="Armadio in nicchia, 2 metri e 40"><button aria-label="Invia all'assistente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></form>
+<p class="nota">Senza registrazione. In questa bozza i prezzi sono dimostrativi e le risposte dell'assistente sono simulate.</p></div>
+<div class="vt"><button class="foto" type="button" id="foto" aria-label="Apri nel configuratore 3D"><img id="im" src="../prova-home-img/credenza.jpg" alt="Credenza in rovere e paglia di Vienna" width="1100" height="780"><span class="pz"><span id="pn">Credenza, prezzo demo</span><b id="pc">1.550-1.900 €</b><small id="pm">200 × 80 cm, rovere e paglia</small></span></button>
+<div class="tb" id="tb" role="group" aria-label="Scegli un mobile"></div></div></div>
+<div class="w"><div id="cfg"><div class="box" id="box"><div class="br"><a class="b" id="chiedi" target="_blank" rel="noopener" href="https://wa.me/393206284663">Chiedi il preventivo</a><button type="button" id="chiudi">Chiudi</button></div></div></div></div>
+</section>
+
+<section id="facciamo"><style>
+#facciamo{padding:76px 0}#facciamo h2,#passi h2{font-size:clamp(27px,3.2vw,38px);max-width:20ch}
+.tre{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;margin-top:34px}.tre h3{font-size:22px;margin-bottom:8px}.tre p{color:var(--mute)}
+@media(max-width:820px){#facciamo{padding:52px 0}.tre{grid-template-columns:minmax(0,1fr);gap:26px}}
+</style><div class="w"><h2>Falegnameria per la casa</h2><div class="tre">
+<div><h3>Mobili su misura</h3><p>Armadi, cucine, librerie, madie e mobili bagno, fatti sulle misure della tua stanza.</p></div>
+<div><h3>Interni di case private</h3><p>Nicchie, mansarde, sottoscala e pareti intere: gli spazi dove un mobile già pronto non entra.</p></div>
+<div><h3>Legname</h3><p>Materiale scelto insieme, dal legno al laminato, in base a come userai il mobile.</p></div></div></div></section>
+
+<section id="passi"><style>
+#passi{background:var(--acc);color:#fff;padding:72px 0}#passi ol{list-style:none;margin:34px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:30px;counter-reset:p}
+#passi li{counter-increment:p;border-top:2px solid rgba(255,255,255,.45);padding-top:16px}#passi li::before{content:counter(p);font:800 34px 'Plus Jakarta Sans',Inter,sans-serif;display:block;line-height:1;margin-bottom:12px}#passi h3{font-size:19px;margin-bottom:6px}#passi p{color:#e1ebe3}
+@media(max-width:820px){#passi{padding:50px 0}#passi ol{grid-template-columns:minmax(0,1fr);gap:22px}}
+</style><div class="w"><h2>Dall'idea al mobile montato</h2><ol>
+<li><h3>Lo crei tu</h3><p>Con il configuratore o raccontandolo all'assistente.</p></li><li><h3>Ce lo mandi</h3><p>La richiesta arriva su WhatsApp con tutte le scelte già scritte.</p></li><li><h3>Prendiamo le misure</h3><p>Per nicchie, mansarde e cucine il rilievo si fa sul posto.</p></li><li><h3>Prezzo definitivo</h3><p>Ricevi il preventivo finale e decidi con calma.</p></li></ol></div></section>
+
+<section id="contatti"><style>
+#contatti{padding:72px 0;text-align:center}#contatti h2{font-size:clamp(27px,3.2vw,38px);margin:0 auto 10px}#contatti p{color:var(--mute);margin-bottom:24px}
+</style><div class="w"><h2>Hai già le misure?</h2><p>Bastano larghezza e altezza per avere una prima fascia di prezzo.</p><button class="b vai2" type="button" id="vai2">Calcola il prezzo</button></div></section>
+</main>
+
+<footer><style>footer{border-top:1px solid var(--linea);padding:24px 0 34px;font-size:14px;color:var(--mute)}footer .w{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}footer a{color:var(--acc)}</style>
+<div class="w"><span>Bozza dimostrativa per Wood Art. Testi, prezzi e immagini sono da confermare con l'azienda.</span><span>Realizzata da <a href="https://laudigital.it/">Lau Digital</a></span></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i),piccolo=matchMedia('(max-width:900px)');
+/* esempi in vetrina: immagine, nome, misura, prezzo, numero dell'esempio nel configuratore */
+const ES=[['credenza','Credenza','200 × 80 cm, rovere e paglia','1.550-1.900 €',4,'Credenza in rovere e paglia di Vienna'],['cucina','Cucina','390 cm con colonne','4.850-6.750 €',1,'Cucina verde salvia con piano in rovere'],['armadio','Armadio','270 × 240 cm, rovere','3.100-3.850 €',0,'Armadio in rovere a sei ante'],['bagno','Bagno','120 cm con lavabo','1.300-1.900 €',5,'Mobile bagno sospeso in rovere con specchio']];
+let sc=ES[0],fr=null,pronto=false,coda=null,ultimo=-1,da=null;
+$('tb').innerHTML=ES.map((e,i)=>`<button type="button" data-i="${i}" aria-pressed="${!i}"><img src="../prova-home-img/${e[0]}.jpg" alt="" width="1100" height="780">${e[1]}</button>`).join('');
+$('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sc=ES[b.dataset.i];[...$('tb').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('im').src='../prova-home-img/'+sc[0]+'.jpg';$('im').alt=sc[5];$('pn').textContent=sc[1]+', prezzo demo';$('pc').textContent=sc[3];$('pm').textContent=sc[2]});
+/* esegue nel configuratore cio' che e' stato chiesto fuori: un esempio oppure una frase */
+function esegui(){if(!pronto||!coda)return;const d=fr.contentDocument,q=coda;coda=null;
+ if(q.frase){d.getElementById('tA').click();d.getElementById('ci').value=q.frase;d.getElementById('cf').requestSubmit()}
+ else{d.getElementById('tM').click();if(ultimo!==q.es){ultimo=q.es;d.querySelector('[data-s="'+q.es+'"]').click()}}}
+function apri(q,el){coda=q;da=el;
+ if(!fr){fr=document.createElement('iframe');fr.title='Configuratore 3D di mobili su misura con assistente';fr.allow='clipboard-write';
+  fr.addEventListener('load',()=>{const d=fr.contentDocument,s=d.createElement('style');s.textContent=':root{--acc:#2f5a3f}body>header,body>footer{display:none!important}#esempi{padding-top:14px}body:not(.ai) .app{padding-bottom:110px!important}body.ai .app{padding-top:12px}#qr button{border-color:#bfd0c3!important;background:#eef4ef!important;color:#234631!important}#chat{height:min(76vh,780px)}@media(max-width:980px){#chat{height:auto}}';d.head.append(s);pronto=true;esegui()});
+  fr.src='configuratore.html';$('box').append(fr)}
+ $('cfg').classList.add('on');esegui();
+ if(piccolo.matches){document.body.classList.add('fermo');history.pushState({cfg:1},'');$('chiudi').focus()}else $('cfg').scrollIntoView()}
+function chiudi(){$('cfg').classList.remove('on');document.body.classList.remove('fermo');if(da)da.focus({preventScroll:true})}
+for(const i of['vai','vai2','foto'])$(i).addEventListener('click',e=>apri({es:sc[4]},e.currentTarget));
+$('dillo').addEventListener('submit',e=>{e.preventDefault();const f=$('frase');apri({frase:f.value.trim()||f.placeholder},f);f.value=''});
+$('chiudi').addEventListener('click',()=>{if(piccolo.matches&&history.state&&history.state.cfg)history.back();else{chiudi();$('configuratore').scrollIntoView()}});
+addEventListener('popstate',()=>{if($('cfg').classList.contains('on')&&piccolo.matches)chiudi()});
+$('chiedi').addEventListener('click',()=>{const w=pronto&&fr.contentDocument.getElementById('wa');if(w)$('chiedi').href=w.href});
+}
+</script>
+</body></html>
