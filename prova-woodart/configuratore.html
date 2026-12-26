@@ -2543,13 +2543,16 @@ function capisci(frase,attesa){const t={v:norma(frase)},p={set:{},vuoi:[],via:[]
  if(m=t.v.match(/piu (larg|alt|profond|strett|bass)\w*|(allarg|alz|abbass|string|restring|allung)\w*/)){const k=m[0],su=!/strett|bass|string/.test(k),d=/alt|alz|bass/.test(k)?'h':/prof/.test(k)?'d':'w',x=misure(t.v)[0];p.rel=[d,(su?1:-1)*(x&&x.mm<=1000?x.mm:200)]}
  else{const M=misure(t.v);let pr=0;const ord=['w','h','d'];M.forEach((x,i)=>{const prima=t.v.slice(pr,x.a);let dopo=t.v.slice(x.b,M[i+1]?M[i+1].a:undefined).match(/^\s*(?:di |in |d')?(larghezza|lunghezza|altezza|profondita|(?:larg|lung|alt|profond)[oaie]\b(?!\s*(?:di |da )?\d|\s*[· ]*$|\s*(?:di |da )?$))/);if(M[i+1]&&dopo&&/[oaie]$/.test(dopo[1])&&!/zza$/.test(dopo[1])&&/^\s*(di |da |circa )?$/.test(t.v.slice(x.b+dopo[0].length,M[i+1].a)))dopo=null;let k;
    if(i&&/^\s*(x|per)\s*$/.test(prima))k=ord[Math.min(2,ord.indexOf(M[i-1].k)+1)];else k=etichetta(prima,1)||(dopo?etichetta(dopo[1]):'');
-   if(!k||k in S)k=attesa&&!(attesa in S)&&['w','h','d'].includes(attesa)?attesa:ord.find(z=>!(z in S));
+   if(!k||k in S)k=attesa&&!(attesa in S)&&['w','h','d','w2','h2'].includes(attesa)?attesa:ord.find(z=>!(z in S));
    if(k){x.k=k;S[k]=x.mm}pr=x.b;if(dopo)pr=x.b+dopo[0].length})}
  p.resto=t.v;return p}
 const vuota=p=>!p.mob&&!Object.keys(p.set).length&&!p.vuoi.length&&!p.via.length&&!p.rel&&!p.vani&&!p.piu&&!p.ante&&!p.specchio&&!p.noSpecchio&&!p.mensole&&!p.colonna&&!p.maniglia;
 
 /* ---------- applicazione al configuratore ---------- */
-const storia=[],noto=new Set(),chiesti=new Set();let note=[],attesa='mob';
+const storia=[],noto=new Set(),chiesti=new Set();let note=[],attesa='mob',memo=null,volte={};
+/* mobili con altezza standard: si chiede solo la larghezza e si dice quale altezza si usa */
+const STD={cuc:['Quanto è lunga la parete della cucina?','Il piano lo tengo a 90 cm da terra, l\'altezza standard.'],bag:['Quanto lo vuoi largo?','Il piano lo tengo a 85 cm da terra, l\'altezza standard.'],scr:['Quanto la vuoi larga?','Il piano lo tengo a 75 cm da terra, l\'altezza standard.'],tv:['Quanto è larga la parete?','Il mobile basso lo tengo alto 48 cm.'],pan:['Quanto la vuoi larga?','La seduta la tengo a 48 cm da terra.']};
+const pronte=()=>noto.has('mob')&&noto.has('w')&&(noto.has('h')||!!STD[St().mob]);
 const met=mm=>it(mm/1000,mm%10?3:mm%1000?2:0)+' m',cmt=mm=>mm>=1000?met(mm):it(mm/10,mm%10?1:0)+' cm';
 const NOMEV={lun:'abiti lunghi',dop:'camicie e giacche',cas:'cassetti',rip:'ripiani',sca:'scarpe',lav:'lavatrice',gri:'caselle',lvs:'lavastoviglie',for:'forno',fri:'frigorifero',pco:'piano cottura',lvl:'lavello'};
 const traduci=(mb,k)=>{const ok=mb.ints;if(k==='cas')return['cas','est','rca'].find(x=>ok.includes(x));if(k==='sca')return['sca','sla'].find(x=>ok.includes(x));if(k==='gri'&&!ok.includes('gri'))return ok.includes('rip')?'rip':undefined;return ok.includes(k)?k:undefined};
@@ -2559,7 +2562,7 @@ const fasciaT=(s=St(),tot=prezzoDi(s))=>{const f=fascia(s,tot);return`${eur(f[0]
 
 function applica(p){const prima=cfg(),s0=St(),tot0=prezzoDi(s0),ril0=rilievo(s0),fatto=[],avvisi=[];let o=cfg();
  if(p.mob&&p.mob!==o.mob||p.mob&&!noto.has('mob')){const mb=by(MOB,p.mob),d=X(p.mob,{});o={...o,...BB,...cop1(d),mob:p.mob,tipo:p.set.tipo&&mb.t.includes(p.set.tipo)?p.set.tipo:'lib',muro:o.muro,pav:o.pav,cas:o.cas,asp:o.asp};
-  chiesti.clear();['tipo','w','h','ap','ints','vani'].forEach(k=>noto.delete(k))}
+  chiesti.clear();volte={};['tipo','w','h','w2','h2','ap','ints','vani','lbo'].forEach(k=>noto.delete(k))}
  if(p.mob){noto.add('mob');fatto.push(by(MOB,p.mob).n.toLowerCase())}
  const mb=by(MOB,o.mob),S={...p.set};
  if(S.tipo){if(!mb.t.includes(S.tipo)){avvisi.push(`Per ${mb.n.toLowerCase()} la posizione “${by(TIPI,S.tipo).n.toLowerCase()}” non è prevista: ho lasciato ${by(TIPI,mb.t.includes(o.tipo)?o.tipo:'lib').n.toLowerCase()}.`);delete S.tipo}
@@ -2577,7 +2580,7 @@ function applica(p){const prima=cfg(),s0=St(),tot0=prezzoDi(s0),ril0=rilievo(s0)
  for(const k of['ap','mod','vetro','fin','cc','asp','man','met','cas','pia','muro','pav','led','amm','sop','pie','sopra','col','lato','lbo'])if(k in S)o[k]=S[k];
  if(S.pie==='sos'&&prima.pie!=='sos')o.hb=mb.k==='bag'?350:200;else if(S.pie==='pie'&&o.hb<100)o.hb=150;else if(S.pie==='zoc')o.hb=80;
  if((S.mod||S.ap)&&S.ap!=='no'&&o.ap==='no'&&S.mod)o.ap='bat';
- if(S.ap)noto.add('ap');if(S.fin)noto.add('fin');if(S.man||S.met)noto.add('man');
+ if(S.ap)noto.add('ap');if(S.lbo)noto.add('lbo');if(S.fin)noto.add('fin');if(S.man||S.met)noto.add('man');
  if(o.ap==='sco'&&!by(MAN,o.man).s){o.man='gol';if(S.man)avvisi.push('Sulle scorrevoli si usano gola o barra lunga: ho messo la gola.')}
  /* vani */
  const A=o.A,util=()=>largo({...St(),tipo:o.tipo,W:+o.w,D:+o.d,col:mb.bas?o.col:'no',cw:+o.cw})-T0,dim=n=>{const fissi=['lvl','pco','lvs','for','fri','gin'],v=k=>voluti.has(k);n=clamp(n,1,Math.max(1,Math.min(12,Math.floor(util()/250))));while(A.length>n){let i=A.length-1;while(i>0&&(fissi.includes(A[i].i)||v(A[i].i)))i--;if(i<=0&&(fissi.includes(A[0].i)||v(A[0].i)))i=A.length-1;A.splice(i,1)}const g=mb.d.A.map(x=>x.i).filter(k=>!fissi.includes(k));while(A.length<n)A.push({i:g[A.length%g.length]||'rip',w:0,d:'std'});if(o.mob!=='cuc'&&!A.some(x=>x.i==='gin'))A.forEach(x=>x.w=0);return n};
@@ -2607,7 +2610,7 @@ function applica(p){const prima=cfg(),s0=St(),tot0=prezzoDi(s0),ril0=rilievo(s0)
  if(S.pie)fatto.push({zoc:'con zoccolo',pie:'con piedini',sos:'sospeso a muro'}[s.pie]);if(S.sopra)fatto.push({no:'senza elementi sopra',pen:'pensili sopra',men:'due mensole sopra',spe:'specchio sopra'}[s.sopra]);if(S.col||p.colonna)fatto.push(s.col==='no'?'senza colonne':'colonna alta');if(S.lbo)fatto.push({0:'senza lavabo',1:'un lavabo',2:'due lavabi'}[s.lbo]);if(S.muro)fatto.push('muro cambiato');if(S.pav)fatto.push('pavimento cambiato');if(S.lato&&(inc(s.tipo)||s.tipo==='ang'))fatto.push('lato '+(s.c<0?'sinistro':'destro'));
  if(p.vuoi.includes('cas')&&nuovi.some(x=>x[0]==='cas')){const n=L.wings.filter(g=>g.id<2).reduce((a,g)=>a+g.bay.reduce((x,b)=>x+b.dr.length,0)+g.doors.filter(d=>d.fr==='dr').length,0);fatto.push(plur(n,'cassetto','cassetti'));if(p.ncas&&n!==p.ncas){avvisi.push(`Me ne hai chiesti ${p.ncas}: il numero esatto si sistema con l'azienda, l'ho messo nelle note.`);note.push(`cassetti desiderati: ${p.ncas}`)}}
  const tot=prezzoDi(s),r=rilievo(s).filter(x=>!ril0.includes(x));if(r.length)avvisi.push(ril0.length&&!p.mob?`Nel rilievo sul posto si controlla anche: ${r.join(', ')}.`:`Serve un rilievo sul posto (${r.join(', ')}).`);
- [...$('miw').children].map(e=>e.textContent).filter(x=>/lavatrice|elettrodomestici|flettono|raddrizzatori/.test(x)&&!detti.has(x)).slice(0,1).forEach(x=>{detti.add(x);avvisi.push(x)});
+ if(pronte())[...$('miw').children].map(e=>e.textContent).filter(x=>/lavatrice|elettrodomestici|flettono|raddrizzatori/.test(x)&&!detti.has(x)).slice(0,1).forEach(x=>{detti.add(x);avvisi.push(x)});
  if((p.vuoi.length||p.via.length||p.vani)&&s.ap!=='no'&&$('int').getAttribute('aria-pressed')!=='true')$('int').click();
  else if((S.fin||S.mod||S.man||S.met||S.ap||p.mob)&&$('int').getAttribute('aria-pressed')==='true'&&!p.vuoi.length)$('int').click();
  return{fatto,avvisi,s,d:tot-tot0,nuovo:!!p.mob}}
@@ -2634,7 +2637,7 @@ const FAQ=[
  [/\borari|apert[io] (il|la|di)|dove siete|indirizzo|showroom|campion/,()=>[NONSO],'orari, sede o campioni da vedere'],
  [/\biva\b/,()=>['Sì, la fascia è IVA inclusa. Restano fuori trasporto, montaggio, elettrodomestici, lavabi e rubinetti.']],
  [/prezz\w* (e )?(sicur|definitiv|precis|vero|reale)|preventivo (definitivo|preciso)/,()=>['No, è una fascia indicativa calcolata dal configuratore con il listino. Il prezzo definitivo lo fa l\'azienda dopo aver controllato misure e dettagli.']],
- [/come (si )?misur|prendo le misure|prendere le misure/,()=>['Misura larghezza e altezza in tre punti e usa il valore più piccolo: i muri sono quasi sempre un po\' storti. Se non sei sicuro, scrivi “non sono sicuro delle misure” e segno il rilievo sul posto.']],
+ [/come (si |le |la |lo |li )?(devo )?(misur|prend)|prendo le misure|prendere le misure/,()=>['Misura larghezza e altezza in tre punti e usa il valore più piccolo: i muri sono quasi sempre un po\' storti. Se non sei sicuro, scrivi “non sono sicuro delle misure” e segno il rilievo sul posto.']],
  [/scorrevol\w*.*battent|battent\w*.*scorrevol/,()=>{const s=St();return['Le battenti aprono tutto il vano insieme, ma davanti serve spazio. Le scorrevoli non ingombrano, però si apre una parte alla volta.',mostraP()&&!inc(s.tipo)&&s.ap!=='no'&&!by(MOB,s.mob).bas?diffT('Su questo mobile, passare a '+(s.ap==='sco'?'battenti':'scorrevoli'),prezzoDi(s.ap==='sco'?{...s,ap:'bat'}:{...s,ap:'sco',man:by(MAN,s.man).s?s.man:'gol'})-prezzoDi(s)):'']},0,()=>[['Ante battenti'],['Ante scorrevoli']]],
  [/(laccat|laminat|legno).*(laccat|laminat|legno|resist|megli|differen)|(resist|graffi|puli[rs]|sporca).*|che (material|finitur)/,()=>{const s=St();return['Il laminato è il più pratico: regge bene graffi e pulizia. Il laccato dà un colore uniforme, ma un urto può segnarlo. Il legno è il più caldo e ha venature sempre diverse, però va trattato con più cura.',mostraP()?diffT('Su questo mobile, il laminato',prezzoDi({...s,fin:'li'})-prezzoDi(s)):'']},0,()=>[['Laminato effetto lino'],['Rovere naturale'],['Laccato bianco']]],
  [/umid|acqua|schizz/,()=>['In bagno e in cucina funzionano bene laminato e laccato, con bordi ben sigillati. Il legno si può usare, ma va protetto e asciugato.']],
@@ -2644,20 +2647,31 @@ const diffT=(a,d)=>{d=Math.round(d/10)*10;return d?`${a} cambia il prezzo di cir
 
 /* ---------- conversazione ---------- */
 const CH=(...a)=>a.map(x=>Array.isArray(x)?x:[x]);
+const cop=d=>`${d.w/10} x ${d.h/10} cm`,DOM=q=>['pr',q[0]];
+/* ripete la domanda rimasta aperta, dopo una spiegazione */
+const ancora=()=>{if(attesa){chiesti.delete(attesa);volte[attesa]=0}return prossima()};
+const STANZE=[[/\bcamer(a|etta)\b|\bletto\b/,'In camera di solito servono questi:',['Armadio','Cassettiera','Comodino']],[/soggiorn\w*|\bsalott\w*|\bsala\b|\bsalone\b/,'In soggiorno di solito servono questi:',['Libreria','Parete TV','Credenza','Madia alta']],[/ingress\w*|corridoi\w*/,'In ingresso di solito servono questi:',['Scarpiera','Armadio','Panca']],[/\bstudio\b|\bufficio\b/,'Per lo studio di solito servono questi:',['Scrivania','Libreria']]];
+const segna=o=>{const L=[['w','larghezza'],['h','altezza'],['d','profondità']].filter(x=>x[0]in o).map(x=>`${x[1]} ${cmt(o[x[0]])}`);return L.length?'Segnato: '+lega(L)+'.':'Segnato.'};
 function prossima(){const s=St(),mb=by(MOB,s.mob),q=[
   ['mob','Che mobile ti serve?',CH('Armadio','Cucina','Libreria','Parete TV','Mobile bagno','Scrivania')],
+  !noto.has('w')&&!noto.has('h')&&!STD[s.mob]&&['w',s.tipo==='nic'?'Quanto è larga e quanto è alta la nicchia?':s.tipo==='mur'?'Quanto c\'è da muro a muro, e quanto è alto il soffitto?':(/^(lib|cre|mad|cas|sca)$/.test(s.mob)?'Quanto la vuoi larga e quanto alta?':'Quanto lo vuoi largo e quanto alto?')+' Per esempio '+cop(mb.d)+'.',CH(...(mb.bas?[cop(mb.d),cop({w:mb.d.w+300,h:mb.d.h})]:['240 x 260 cm','300 x 270 cm']),'Come le misuro?','Non lo so')],
+  ['w',STD[s.mob]?STD[s.mob].join(' '):s.tipo==='nic'?'Quanto è larga la nicchia?':s.tipo==='mur'?'Quanto c\'è da muro a muro?':'E in larghezza?',mb.d.w>=1800?CH('2 metri','2 metri e 40','3 metri','Non lo so'):CH(...[-200,0,200].map(x=>`${(mb.d.w+x)/10} cm`),'Non lo so')],
+  !STD[s.mob]&&['h',s.tipo==='mur'?'Quanto è alto il soffitto?':s.tipo==='nic'?'E quanto è alta la nicchia?':'E in altezza?',mb.bas?CH(`${mb.d.h/10} cm`,`${mb.d.h/10+10} cm`,'Non lo so'):CH('2 metri e 40','2 metri e 60','2 metri e 70','Non lo so')],
   mb.t.length>1&&['tipo','Dove va?',mb.t.map(k=>[by(TIPI,k).n])],
-  ['w',s.tipo==='nic'?'Quanto è larga la nicchia?':s.tipo==='mur'?'Quanto c\'è da muro a muro?':'Quanto lo vuoi largo?',mb.d.w>=1800?CH('2 metri','2 metri e 40','3 metri','Non lo so'):CH(...[-200,0,200].map(x=>`${(mb.d.w+x)/10} cm`),'Non lo so')],
-  !mb.bas&&['h',s.tipo==='mur'?'Quanto è alto il soffitto?':'E in altezza?',CH('2 metri e 40','2 metri e 60','2 metri e 70','Non lo so')],
-  s.mob==='arm'&&['ap','Come vuoi le ante?',inc(s.tipo)?CH('Battenti','Senza ante'):CH('Battenti','Scorrevoli','Senza ante')],
-  s.mob==='arm'&&['ints','Cosa ci devi mettere dentro?',CH('Cassetti','Abiti lunghi','Scarpe','Maglioni','Va bene così')],
+  inc(s.tipo)&&['h2','Quanto è alto il lato più basso?',CH('1 metro','1 metro e 20','1 metro e 50','Non lo so')],
+  s.tipo==='ang'&&['w2','Quanto è lunga l\'altra parete?',CH('1 metro e 60','2 metri','2 metri e 40','Non lo so')],
+  s.mob==='arm'&&['ap','Come vuoi le ante? '+(inc(s.tipo)?'Con il soffitto inclinato si fanno battenti.':'Se davanti hai poco spazio, meglio scorrevoli.'),inc(s.tipo)?CH('Battenti','Senza ante'):CH('Battenti','Scorrevoli','Senza ante')],
+  s.mob==='arm'&&['ints','Cosa ci devi mettere dentro? Puoi dirmi più cose insieme.',CH('Camicie e cassetti','Abiti lunghi','Scarpe','Maglioni','Va bene così')],
+  s.mob==='cuc'&&['ints','Quali elettrodomestici vuoi integrare?',CH('Forno e frigorifero','Lavastoviglie','Lavatrice','Va bene così')],
+  s.mob==='bag'&&s.W>=1200&&['lbo','Uno o due lavabi?',CH('Un lavabo','Due lavabi')],
   ['fin','Che finitura ti piace?',CH('Rovere naturale','Noce','Bianco','Salvia','Tortora','Consigliami')],
   s.ap!=='no'&&['man','Che maniglie preferisci?',s.ap==='sco'?CH('A gola','Barra lunga'):CH('A gola','Pomoli in ottone','Barra nera','Senza maniglie')]].filter(Boolean);
- const x=q.find(z=>!noto.has(z[0])&&(z[0]==='mob'||!chiesti.has(z[0])));if(x){attesa=x[0];chiesti.add(x[0]);return[x[1],x[2]]}
- attesa='';return['Per me ci siamo. Vuoi preparare la richiesta o cambiare ancora qualcosa?',CH(['Prepara la richiesta'],['Come posso spendere meno?'],...($('apri').hidden?[]:[['Aprimi le ante']]),['Ricomincia'])]}
+ const x=q.find(z=>!noto.has(z[0])&&(z[0]==='mob'||!chiesti.has(z[0])||(z[0]==='w'||z[0]==='h')&&(volte[z[0]]||0)<3));if(x){volte[x[0]]=(volte[x[0]]||0)+1;attesa=x[0];chiesti.add(x[0]);return[x[1],x[2]]}
+ attesa='';return[(()=>{noto.add('w');noto.add('h');return`Ci siamo: ${mb.n.toLowerCase()}, ${it(s.W/10,s.W%10?1:0)} × ${it(s.H/10,s.H%10?1:0)} × ${it(s.D/10,s.D%10?1:0)} cm, ${finName(s).toLowerCase().replace(/\(#.*?\)/,'').trim()}. Preparo la richiesta o vuoi cambiare qualcosa?`})(),CH(['Prepara la richiesta'],['Come posso spendere meno?'],...($('apri').hidden?[]:[['Aprimi le ante']]),['Ricomincia'])]}
 const lega=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
 function esito(r){const P=[];if(r.fatto.length)P.push('Fatto: '+lega([...new Set(r.fatto)])+'.');P.push(...r.avvisi);
- if(mostraP()&&r.fatto.length){const d=Math.round(r.d/10)*10;P.push(['pr',`Ora siamo a ${fasciaT(r.s)}${!r.nuovo&&Math.abs(d)>=10?`, circa ${eur(Math.abs(d))} € in ${d>0?'più':'meno'}`:''}.`]);if(!mio()&&!detti.has('demo')){detti.add('demo');P.push('È un prezzo di esempio: quello vero lo conferma Wood Art.')}}
+ if(pronte()&&!detti.has('prof')&&!noto.has('d')&&!STD[r.s.mob]){detti.add('prof');P.push(`Profondità: uso ${cmt(r.s.D)}. Se hai meno spazio, dimmelo.`)}
+ if(mostraP()&&r.fatto.length&&pronte()){const d=Math.round(r.d/10)*10;P.push(['pr',`Ora siamo a ${fasciaT(r.s)}${!r.nuovo&&detti.has('demo')&&Math.abs(d)>=10?`, circa ${eur(Math.abs(d))} € in ${d>0?'più':'meno'}`:''}.`]);if(!mio()&&!detti.has('demo')){detti.add('demo');P.push('È un prezzo di esempio: quello vero lo conferma Wood Art.')}}
  return P}
 function modulo(){const b=document.createElement('div');b.className='rq';b.innerHTML='<label class="f">Nome<input type="text" id="rqN" maxlength="60" autocomplete="name"></label><label class="f">Telefono<input type="text" id="rqT" inputmode="tel" maxlength="25" autocomplete="tel"></label><a class="btn" id="rqW" target="_blank" rel="noopener">Apri WhatsApp</a><button class="btn w" type="button" id="rqC" style="border:1px solid var(--line)">Copia il testo</button><p class="note" id="rqO" aria-live="polite">Il messaggio parte solo se lo invii tu.</p>';
  document.querySelectorAll('.rq').forEach(e=>e.closest('.m').remove());
@@ -2666,17 +2680,23 @@ function modulo(){const b=document.createElement('div');b.className='rq';b.inner
 
 function rispondi(frase){const t=norma(frase),s=St();let m;
  if(/^\s*(annulla|torna indietro|indietro|rimetti com'?era|come prima)/.test(t)){const o=storia.pop();if(!o)return[['Non c\'è niente da annullare.']];apply(o);return[['Ho rimesso il mobile com\'era.',mostraP()?['pr',`Ora siamo a ${fasciaT()}.`]:''],CH('Prepara la richiesta','Come posso spendere meno?')]}
- if(/ricominci|da capo|azzera/.test(t)){noto.clear();chiesti.clear();voluti.clear();detti.clear();note=[];storia.length=0;apply(STILI()[0][1]);const q=prossima();return[['Ripartiamo da zero. '+q[0]],q[1]]}
+ if(/ricominci|da capo|azzera/.test(t)){noto.clear();chiesti.clear();voluti.clear();detti.clear();note=[];memo=null;volte={};storia.length=0;apply(STILI()[0][1]);const q=prossima();return[['Ripartiamo da zero. '+q[0]],q[1]]}
  if(/(apr|chiud)\w* (le |gli )?(ante|sportell|cassett|tutto)|aprimi|fammi vedere (dentro|l'interno)|aprilo/.test(t)){if(/dentro|interno/.test(t)){if(s.ap!=='no'&&$('int').getAttribute('aria-pressed')!=='true')$('int').click();return[['Ecco l\'interno.'],CH('Chiudi le ante','Prepara la richiesta')]}if($('apri').hidden)return[['Questo mobile non ha ante da aprire.']];const ap=$('apri').textContent==='Chiudi',vuole=!/chiud/.test(t);if($('int').getAttribute('aria-pressed')==='true')$('int').click();if(ap!==vuole)$('apri').click();return[[vuole?'Ecco, aperto.':'Chiuso.'],CH(vuole?'Chiudi le ante':'Aprimi le ante','Prepara la richiesta')]}
  if(/prepara la richiesta|(mand|invi)\w* (la )?richiesta|voglio (un |il )?preventivo|fatemi (un )?preventivo|contatt|richiamat|parlare con (una persona|qualcuno|il falegname)/.test(t)){attesa='';return[['Ecco la richiesta con tutte le scelte'+(note.length?' e le cose da chiarire':'')+'. Metti nome e telefono, poi apri WhatsApp. In questa prova arriva a chi cura la demo, non a Wood Art.'],[],modulo()]}
  if(/riepilog|riassum/.test(t))return[[...sumText.split('\n').filter(x=>/^(Mobile|Posizione|Misure|Ante|Finitura|Maniglie|Contiene|Prezzo)/.test(x))],CH('Prepara la richiesta')];
- if(/non (sono )?sicur|muri storti|non (lo )?so le misure/.test(t)||/non (lo )?so\b|\bboh\b/.test(t)&&(attesa==='w'||attesa==='h')){const o=cfg();storia.push(cfg());o.ril=true;apply(o);const gia=noto.has('w');if(attesa)noto.add(attesa);noto.add('w');noto.add('h');const q=prossima();return[['Nessun problema: segno un rilievo sul posto'+(gia?'. Le misure definitive si prendono lì.':' e intanto uso una misura tipica, così vedi un\'idea.'),q[0]],q[1]]}
+ if(noto.has('mob')&&/non (sono )?sicur|muri storti|non (lo )?so le misure/.test(t)||/non (lo )?so\b|\bboh\b|^\s*(continua|avanti|salta|ok|decidi tu)[\s.!]*$/.test(t)&&/^[wh]/.test(attesa)){const o=cfg();storia.push(cfg());o.ril=true;apply(o);const gia=pronte();if(attesa)noto.add(attesa);noto.add('w');noto.add('h');const q=prossima();return[['Nessun problema: segno un rilievo sul posto'+(gia?'. Le misure definitive si prendono lì.':` e intanto uso una misura tipica, ${cop({w:St().W,h:St().H})}.`),mostraP()&&!gia?['pr',`Con questa misura: ${fasciaT()}, prezzo di esempio.`]:'',DOM(q)],q[1]]}
  if(attesa==='fin'&&/consigli|non (lo )?so|scegli tu|\bboh\b/.test(t)||/consigli\w* (un |il |una |la )?(colore|finitura|legno)/.test(t)){const g=['bag','cuc'].includes(s.mob);noto.add('fin');return[[g?'Per '+by(MOB,s.mob).n.toLowerCase()+' punterei su un laccato chiaro o sul laminato: sono i più facili da pulire. Se vuoi scaldare l\'ambiente, piano in rovere.':'Se la stanza è piccola, un colore chiaro o lo stesso del muro fa sembrare il mobile più leggero. Se vuoi che si noti, rovere o noce.'],g?CH('Laccato bianco','Laminato effetto lino','Salvia'):CH('Come il muro','Rovere naturale','Noce','Tortora')]}
  const p=capisci(frase,attesa);
+ /* senza sapere il mobile non si inventa: si tiene da parte quello che ha detto e si chiede */
+ if(p.mob&&memo){p.set={...memo.set,...p.set};p.vuoi=[...new Set([...memo.vuoi,...p.vuoi])];memo=null}
+ else if(!noto.has('mob')&&!p.mob&&!p.fuori){const z=STANZE.find(x=>x[0].test(t)),ha=Object.keys(p.set).length||p.vuoi.length,aiuto=/non (lo )?so\b|\bboh\b|aiut|consigl|(da dove|come) (si )?inizi/.test(t);
+  if(z||(ha||aiuto)&&!/\?/.test(frase)){attesa='mob';if(ha)memo={set:{...(memo?memo.set:{}),...p.set},vuoi:[...(memo?memo.vuoi:[]),...p.vuoi]};
+   return z?[[ha?segna(p.set):'',DOM([z[1]])],CH(...z[2])]:ha?[[segna(p.set),DOM(['Che mobile ti serve?'])],CH('Armadio','Libreria','Cucina','Mobile bagno','Credenza','Scrivania')]:[['Ti guido io, una domanda alla volta.',DOM(['In che stanza va?'])],CH('Camera','Cucina','Bagno','Soggiorno','Ingresso','Studio')]}}
  if(p.budget&&vuota(p)||/spend\w* (di )?meno|risparmi|costa troppo|troppo car|piu economic|abbass\w* il prezzo/.test(t)&&vuota({...p,rel:0})){if(!mostraP())return[['L\'azienda ha scelto di non mostrare i prezzi: lo segno nella richiesta.'],CH('Prepara la richiesta')];return conBudget(p.budget)}
- for(const[r,f,n,c]of FAQ)if(r.test(t)&&(vuota(p)||n||/\?|differen|megli|cosa cambia|che cosa|resist|graffi|giust|serve/.test(t+frase))&&!(n===undefined&&!/\?|differen|megli|resist|graffi|puli|bambin|umid|acqua|chi|cosa|iva|misur|prezz|parlo|robot|preventivo/.test(t+frase))){if(n)note.push(n);return[f().filter(Boolean),c?c():n?CH('Prepara la richiesta','Continua'):CH('Continua')]}
+ for(const[r,f,n,c]of FAQ)if(r.test(t)&&(vuota(p)||n||/\?|differen|megli|cosa cambia|che cosa|resist|graffi|giust|serve/.test(t+frase))&&!(n===undefined&&!/\?|differen|megli|resist|graffi|puli|bambin|umid|acqua|chi|cosa|iva|misur|prezz|parlo|robot|preventivo/.test(t+frase))){if(n)note.push(n);const R=f().filter(Boolean);if(c)return[R,c()];const q=ancora();return[[...R,DOM(q)],q[1]]}
  if(/(quanto|che prezzo|prezzo)/.test(t)&&/cost|vien|verr|prezz|cambi|sarebbe/.test(t)){if(!mostraP())return[['L\'azienda preferisce darti il prezzo con un preventivo.'],CH('Prepara la richiesta')];
   const k=Object.keys(p.set),facili=['fin','mod','man','met','cas','pia','led','asp','cc','vetro','ap'];if(k.length&&k.every(x=>facili.includes(x))&&vuota({...p,set:{},maniglia:0})){const z={...s,...p.set};if(z.ap==='sco'&&(inc(s.tipo)||!by(MAN,z.man).s))z.man='gol';if(z.ap==='sco'&&inc(s.tipo))return[['Con il soffitto inclinato le scorrevoli non si possono fare.']];const d=prezzoDi(z)-prezzoDi(s);return[[diffT('Questa scelta',d),['pr',`Il mobile verrebbe ${fasciaT(z)}.`]],[['Sì, applica',()=>dopo(applica(p))],['Lascia così',()=>{const q=prossima();return[['Va bene, resta com\'è.',q[0]],q[1]]}]]]}
+  if(vuota(p)&&!pronte()){const q=ancora();return[['Per darti una fascia di prezzo mi bastano il mobile e le misure.',DOM(q)],q[1]]}
   if(vuota(p)){const r=rilievo(s);return[[['pr',`Così com'è: ${fasciaT()}, IVA inclusa.`],`È una fascia indicativa${mio()?'':' con prezzi dimostrativi'}. Trasporto e montaggio sono esclusi${r.length?', e serve il rilievo sul posto':''}.`],CH('Come posso spendere meno?','Prepara la richiesta')]}}
  if(p.fuori&&vuota({...p})){note.push('richiesto anche: '+p.fuori);return[[`Qui non posso configurare “${p.fuori}”: ho armadi, librerie, cucine, mobili bagno e simili. L'ho segnato, così l'azienda ti dice se lo fa.`],CH('Armadio','Libreria','Cucina')]}
  if(attesa==='ints'&&/va bene|cosi|niente|basta/.test(t)&&vuota(p)||/^\s*(continua|avanti|salta|va bene( cosi)?|ok|si|perfetto|non (lo )?so|boh|decidi tu)[\s.!]*$/.test(t)){if(attesa)noto.add(attesa);const q=prossima();return[[q[0]],q[1]]}
@@ -2685,7 +2705,7 @@ function rispondi(frase){const t=norma(frase),s=St();let m;
   if(/\?\s*$/.test(frase)){return[[NONSO.replace('Lo aggiungo alla richiesta, così ti rispondono loro.','Vuoi che aggiunga la domanda alla richiesta?')],[['Sì, aggiungila',()=>{note.push('domanda: '+frase.trim());return[['Aggiunta.'],CH('Prepara la richiesta','Continua')]}],['Continua']]]}
   return[['Non ho capito bene. Prova a dirmi il mobile, una misura, un colore o cosa vuoi metterci dentro.'],CH('Largo 3 metri','In noce','Con i cassetti','Quanto costa?')]}
  const r=applica(p);if(p.budget){const b=conBudget(p.budget);return[[...esito(r).filter(x=>!Array.isArray(x)),...b[0]],b[1]]}return dopo(r)}
-const dopo=r=>{const P=esito(r),q=prossima();return[[...P,q[0]],q[1]]};
+const dopo=r=>{const P=esito(r),q=prossima();return[[...P,DOM(q)],q[1]]};
 function conBudget(bud){const s=St(),f=fascia(s,prezzoDi(s)),R=risparmi(s);
  if(bud&&f[1]<=bud)return[[['pr',`Ci stai: ora siamo a ${fasciaT(s)}, con un budget di ${eur(bud)} €.`]],CH('Prepara la richiesta','Continua')];
  if(!R.length)return[['Le scelte sono già le più economiche. Per scendere ancora si può ridurre la misura.'],CH('Più stretto di 20 cm','Prepara la richiesta')];
@@ -2695,20 +2715,25 @@ function conBudget(bud){const s=St(),f=fascia(s,prezzoDi(s)),R=risparmi(s);
 
 /* ---------- schermo ---------- */
 function bolla(chi,P,extra){const d=document.createElement('div');d.className='m '+chi;P.filter(Boolean).forEach(x=>{const e=document.createElement('p');if(Array.isArray(x)){e.className=x[0];e.textContent=x[1]}else e.textContent=x;d.append(e)});if(extra)d.append(extra);log.append(d);log.scrollTop=log.scrollHeight;return d}
-let occupato=false;
+let occupato=false,vista='';
 function rapide(a){qr.textContent='';(a||[]).forEach(([n,f])=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.addEventListener('click',()=>invia(n,f));qr.append(b)});log.scrollTop=log.scrollHeight}
 function invia(testo,f){testo=testo.trim();if(!testo||occupato)return;occupato=true;bolla('u',[testo]);rapide([]);qr.className='';const d=document.createElement('div');d.className='m a dots';d.innerHTML='<i></i><i></i><i></i>';d.setAttribute('aria-label','Sta scrivendo');log.append(d);log.scrollTop=log.scrollHeight;
- setTimeout(()=>{let r;try{r=f?f():rispondi(testo)}catch(e){console.error(e);r=[['Qui mi sono confuso. Prova a scriverlo in un altro modo.']]}d.remove();const b=bolla('a',r[0],r[2]);rapide(r[1]);occupato=false;if(r[2])log.scrollTop=b.offsetTop-log.offsetTop-8},550)}
+ setTimeout(()=>{let r;try{r=f?f():rispondi(testo)}catch(e){console.error(e);r=[['Qui mi sono confuso. Prova a scriverlo in un altro modo.']]}d.remove();const b=bolla('a',r[0],r[2]);rapide(r[1]);occupato=false;vP();vista=JSON.stringify(cfg());if(r[2])log.scrollTop=b.offsetTop-log.offsetTop-8},550)}
 $('cf').addEventListener('submit',e=>{e.preventDefault();if(occupato)return;const v=ci.value;ci.value='';invia(v);if(matchMedia('(pointer:coarse)').matches)ci.blur()});
-const modo=ai=>{document.body.classList.toggle('ai',ai);$('tA').setAttribute('aria-pressed',ai);$('tM').setAttribute('aria-pressed',!ai);scrollTo(0,0);if(ai)log.scrollTop=log.scrollHeight};
+const modo=ai=>{document.body.classList.toggle('ai',ai);$('tA').setAttribute('aria-pressed',ai);$('tM').setAttribute('aria-pressed',!ai);scrollTo(0,0);if(!ai)return;
+ if(vista&&vista!==JSON.stringify(cfg())&&!occupato){vista=JSON.stringify(cfg());const s=St();chiesti.clear();volte={};memo=null;noto.clear();['mob','tipo','vani'].forEach(k=>noto.add(k));attesa='w';
+  bolla('a',[`Vedo il mobile che hai scelto: ${by(MOB,s.mob).n.toLowerCase()}, ${cop({w:s.W,h:s.H})}.`,DOM(['Sono le tue misure?'])]);
+  rapide([['Sì, vanno bene',()=>{noto.add('w');noto.add('h');const q=prossima();return[[mostraP()?['pr',`Allora siamo a ${fasciaT()}, prezzo di esempio.`]:'',q[0]],q[1]]}],['No, le cambio',()=>{const q=prossima();return[[DOM(q)],q[1]]}]])}
+ vP();log.scrollTop=log.scrollHeight};
 $('tA').addEventListener('click',()=>modo(true));$('tM').addEventListener('click',()=>modo(false));
 /* prezzo sempre uguale a quello del configuratore */
-const vP=()=>{$('cP').textContent=$('bP').textContent;$('cN').textContent=mostraP()?(mio()?'Prezzo indicativo':'Prezzo demo'):''};const oP=new MutationObserver(vP);oP.observe($('bP'),{childList:true,characterData:true,subtree:true});vP();
+const vP=()=>{const k=pronte();$('cP').textContent=k?$('bP').textContent:'';$('cN').textContent=!k&&mostraP()?'Prezzo dopo le misure':mostraP()?(mio()?'Prezzo indicativo':'Prezzo demo'):''};const oP=new MutationObserver(vP);oP.observe($('bP'),{childList:true,characterData:true,subtree:true});vP();
 /* tastiera del telefono */
 const vv=window.visualViewport,mis=()=>{const r=document.documentElement.style;if(!vv||vv.scale>1.05)return;r.setProperty('--vh',vv.height+'px');r.setProperty('--vt',vv.offsetTop+'px');const kb=document.activeElement&&chat.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&matchMedia('(pointer:coarse)').matches&&vv.height<560;document.body.classList.toggle('kb',!!kb);log.scrollTop=log.scrollHeight};
 if(vv){vv.addEventListener('resize',mis);vv.addEventListener('scroll',mis);mis()}chat.addEventListener('focusout',()=>setTimeout(mis,150));
-bolla('a',['Ciao, sono l\'assistente AI di Wood Art. Descrivi il mobile che ti serve: lo preparo in 3D e ti dico la fascia di prezzo.','Prova con una di queste frasi, oppure scrivi la tua.']);
-qr.className='col';rapide(CH('Armadio per una nicchia da 2 metri e 40, in rovere, con i cassetti','Libreria bianca da muro a muro, larga 3 metri','Mobile bagno sospeso da 120 cm con due lavabi'));
+bolla('a',['Ciao, sono l\'assistente AI di Wood Art. Ti faccio poche domande, preparo il mobile in 3D e ti dico la fascia di prezzo.',DOM(['Che mobile ti serve, e quanto deve essere largo e alto?'])]);
+qr.className='col';rapide(CH('Armadio in rovere, 240 x 260 cm','Mobile bagno con due lavabi, 120 cm','Non so da dove iniziare'));vista=JSON.stringify(cfg());
+
 }
 
 
