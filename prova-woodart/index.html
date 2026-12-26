@@ -42,13 +42,13 @@ header .tel{min-height:44px;font-size:15px;padding:0 16px}
 .foto img{display:block;width:100%;height:auto;aspect-ratio:1100/720;object-fit:cover}
 .pz{position:absolute;left:16px;bottom:16px;display:grid;text-align:left;background:#fff;border-radius:14px;padding:10px 18px 12px;line-height:1.25;font-weight:600;font-size:15px}
 .pz b{font:800 27px/1.15 'Plus Jakarta Sans',Inter,sans-serif;color:var(--acc);font-variant-numeric:tabular-nums;white-space:nowrap}.pz small{font-size:13px;font-weight:500;color:var(--mute)}
-.tb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+.tb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:14px}
 .tb button{border:2px solid transparent;border-radius:14px;background:#fff;padding:4px 4px 7px;font-weight:600;font-size:14px}.tb img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:9px;margin-bottom:5px}.tb [aria-pressed=true]{border-color:var(--acc)}
 #cfg{display:none;margin-top:36px;border-radius:22px;overflow:hidden;background:#f2f3f5;box-shadow:0 20px 45px -18px rgba(28,33,29,.4);scroll-margin-top:72px}#cfg.on{display:block}
 .box{height:min(860px,calc(100vh - 90px));min-height:600px;display:flex;flex-direction:column}.box iframe{display:block;width:100%;flex:1;min-height:0;border:0}
 .br{display:flex;align-items:center;justify-content:space-between;padding:6px 8px;background:#fff;border-bottom:1px solid var(--linea);flex:none}.br .b{min-height:44px;font-size:15px;padding:0 16px}.br button{min-height:44px;border:0;border-radius:10px;background:#eef0eb;font-weight:600;padding:0 16px}
 @media(max-width:900px){#configuratore{padding:22px 0 34px}.gr{grid-template-columns:minmax(0,1fr);gap:0}.tx{display:contents}.gr h1{order:1;font-size:31px}.sot{order:2;font-size:16px;margin:8px 0 14px;max-width:none}.vt{order:3}.vai{order:4;width:100%;margin-top:14px}.dillo{order:5;margin-top:16px}.nota{order:6}
-.foto{border-radius:16px}.foto img{aspect-ratio:4/3}.pz{left:10px;bottom:10px;padding:8px 13px 9px}.pz b{font-size:23px}.tb{gap:7px;margin-top:9px}.tb button{font-size:13px}
+.foto{border-radius:16px}.foto img{aspect-ratio:4/3}.pz{left:10px;bottom:10px;padding:8px 13px 9px}.pz b{font-size:23px}.tb{gap:5px;margin-top:9px}.tb button{font-size:12.5px;padding:3px 2px 6px}
 #cfg.on{position:fixed;inset:0;z-index:50;margin:0;border-radius:0}.box{height:100vh;height:100dvh;min-height:0}body.fermo{overflow:hidden}}
 </style>
 <div class="w gr"><div class="tx"><h1>Il tuo mobile su misura, con il prezzo subito</h1>
@@ -89,10 +89,10 @@ header .tel{min-height:44px;font-size:15px;padding:0 16px}
 {
 const $=i=>document.getElementById(i),piccolo=matchMedia('(max-width:900px)');
 /* esempi in vetrina: immagine, nome, misura, prezzo, numero dell'esempio nel configuratore */
-const ES=[['credenza','Credenza','200 × 80 cm, rovere e paglia','1.550-1.900 €',4,'Credenza in rovere e paglia di Vienna'],['cucina','Cucina','390 cm con colonne','4.850-6.750 €',1,'Cucina verde salvia con piano in rovere'],['armadio','Armadio','270 × 240 cm, rovere','3.100-3.850 €',0,'Armadio in rovere a sei ante'],['bagno','Bagno','120 cm con lavabo','1.300-1.900 €',5,'Mobile bagno sospeso in rovere con specchio']];
+const src=n=>(n==='classico'?'':'../prova-home-img/')+n+'.jpg',ES=[['credenza','Credenza','200 × 80 cm, rovere e paglia','1.550-1.900 €',4,'Credenza in rovere e paglia di Vienna'],['cucina','Cucina','390 cm con colonne','4.850-6.750 €',1,'Cucina verde salvia con piano in rovere'],['armadio','Armadio','270 × 240 cm, rovere','3.100-3.850 €',0,'Armadio in rovere a sei ante'],['bagno','Bagno','120 cm con lavabo','1.300-1.900 €',5,'Mobile bagno sospeso in rovere con specchio'],['classico','Classico','230 × 255 cm, mogano','5.250-6.450 €',7,'Armadio classico in mogano con cornice, lesene e vetro decorato']];
 let sc=ES[0],fr=null,pronto=false,coda=null,ultimo=-1,da=null;
-$('tb').innerHTML=ES.map((e,i)=>`<button type="button" data-i="${i}" aria-pressed="${!i}"><img src="../prova-home-img/${e[0]}.jpg" alt="" width="1100" height="780">${e[1]}</button>`).join('');
-$('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sc=ES[b.dataset.i];[...$('tb').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('im').src='../prova-home-img/'+sc[0]+'.jpg';$('im').alt=sc[5];$('pn').textContent=sc[1]+', prezzo demo';$('pc').textContent=sc[3];$('pm').textContent=sc[2]});
+$('tb').innerHTML=ES.map((e,i)=>`<button type="button" data-i="${i}" aria-pressed="${!i}"><img src="${src(e[0])}" alt="" width="1100" height="780">${e[1]}</button>`).join('');
+$('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sc=ES[b.dataset.i];[...$('tb').children].forEach(x=>x.setAttribute('aria-pressed',x===b));$('im').src=src(sc[0]);$('im').alt=sc[5];$('pn').textContent=sc[1]+', prezzo demo';$('pc').textContent=sc[3];$('pm').textContent=sc[2]});
 /* esegue nel configuratore cio' che e' stato chiesto fuori: un esempio oppure una frase */
 function esegui(){if(!pronto||!coda)return;const d=fr.contentDocument,q=coda;coda=null;
  if(q.frase){d.getElementById('tA').click();d.getElementById('ci').value=q.frase;d.getElementById('cf').requestSubmit()}
