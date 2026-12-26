@@ -19,23 +19,53 @@
   <link rel="stylesheet" href="assets/css/style.css">
   <style>
     #configuratore { scroll-margin-top: 70px; }
-    .cfg { position: relative; border-radius: 1.5rem; overflow: hidden; border: 1px solid #e2e8f0; background: #f2f3f5; box-shadow: 0 20px 45px -18px rgba(15,23,42,.35); }
-    .cfg-poster { position: relative; display: block; width: 100%; border: 0; padding: 0; background: none; cursor: pointer; }
-    .cfg-poster img { display: block; width: 100%; height: auto; aspect-ratio: 1200/630; max-height: 58vh; object-fit: cover; }
-    .cfg-poster span { position: absolute; left: 50%; bottom: 7%; transform: translateX(-50%); white-space: nowrap; }
-    .cfg-poster:focus-visible { outline: 3px solid #4f46e5; outline-offset: -6px; }
-    .cfg-app { display: none; }
-    .cfg-bar { display: none; }
-    .cfg-app iframe { display: block; width: 100%; height: 100%; border: 0; }
-    .cfg.aperto .cfg-app { display: block; height: min(860px, calc(100vh - 90px)); min-height: 620px; }
-    .cfg.aperto .cfg-poster { display: none; }
+    .cfg-hero { padding: 3.5rem 0 3.5rem; background: #e9ece4; color: #0f172a; }
+    .cfg-griglia { display: grid; grid-template-columns: minmax(0,.82fr) minmax(0,1.18fr); gap: 3rem; align-items: center; }
+    .cfg-testo h1 { font-size: clamp(2rem, 3.6vw, 3.1rem); font-weight: 800; line-height: 1.08; letter-spacing: -.02em; margin: 0 0 1rem; color: #0f172a; text-wrap: balance; }
+    .cfg-sotto { font-size: 1.12rem; color: #334155; margin: 0 0 1.6rem; max-width: 34ch; }
+    .cfg-cta { display: flex; flex-wrap: wrap; gap: .75rem; }
+    .cfg-cta .btn { min-height: 54px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.05rem; }
+    .cfg-cta .btn-outline-custom { background: #fff; color: #0f172a; border-color: #fff; }
+    .cfg-nota { font-size: .88rem; color: #475569; margin: 1rem 0 0; max-width: 44ch; }
+    .cfg-foto { position: relative; display: block; width: 100%; border: 0; padding: 0; background: none; border-radius: 1.5rem; overflow: hidden; box-shadow: 0 30px 60px -28px rgba(15,23,42,.55); }
+    .cfg-foto img { display: block; width: 100%; height: auto; aspect-ratio: 1100/720; object-fit: cover; }
+    .cfg-prezzo { position: absolute; left: 1rem; bottom: 1rem; display: grid; text-align: left; background: #fff; color: #0f172a; border-radius: 1rem; padding: .7rem 1.1rem .8rem; line-height: 1.25; box-shadow: 0 10px 26px -10px rgba(15,23,42,.5); font-weight: 600; font-size: .95rem; }
+    .cfg-prezzo b { font: 800 1.7rem/1.15 'Plus Jakarta Sans', sans-serif; font-variant-numeric: tabular-nums; white-space: nowrap; color: #4338ca; }
+    .cfg-prezzo small { font-size: .82rem; font-weight: 500; color: #475569; }
+    .cfg-tabs { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: .75rem; margin-top: .9rem; }
+    .cfg-tab { border: 2px solid transparent; border-radius: .9rem; background: #fff; padding: 4px 4px 6px; font-weight: 600; font-size: .9rem; color: #0f172a; overflow: hidden; }
+    .cfg-tab img { display: block; width: 100%; height: auto; aspect-ratio: 16/10; object-fit: cover; border-radius: .6rem; margin-bottom: 5px; }
+    .cfg-tab[aria-pressed=true] { border-color: #4f46e5; }
+    .cfg-hero button:focus-visible, .cfg-hero a:focus-visible { outline: 3px solid #4f46e5; outline-offset: 3px; }
+    .cfg-saluto { font-size: calc(1.375rem + 1.5vw); }
+    .cfg { display: none; margin-top: 2.5rem; border-radius: 1.5rem; overflow: hidden; background: #f2f3f5; box-shadow: 0 20px 45px -18px rgba(15,23,42,.35); scroll-margin-top: 80px; }
+    .cfg.aperto { display: block; }
+    .cfg-app { height: min(860px, calc(100vh - 100px)); min-height: 620px; display: flex; flex-direction: column; }
+    .cfg-app iframe { display: block; width: 100%; flex: 1; min-height: 0; border: 0; }
+    .cfg-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 18px; background: #fff; border-bottom: 1px solid #e2e8f0; color: #0f172a; font-weight: 700; }
+    .cfg-bar button { min-height: 44px; border: 0; border-radius: .6rem; background: #f1f5f9; color: #0f172a; font-weight: 600; padding: 0 16px; }
+    .cfg-chiedi { min-height: 44px; display: inline-flex; align-items: center; padding: 0 16px; margin-left: -10px; border-radius: .6rem; background: #4f46e5; color: #fff; font-weight: 600; text-decoration: none; }
+    .cfg-chiedi:hover { background: #4338ca; color: #fff; }
+    .dark-mode .cfg-hero { background: #1b2430; color: #f1f5f9; }
+    .dark-mode .cfg-testo h1 { color: #f8fafc; }
+    .dark-mode .cfg-sotto, .dark-mode .cfg-nota { color: #cbd5e1; }
     @media (max-width: 991.98px) {
-      .cfg-poster img { aspect-ratio: 4/3; }
-      .cfg.aperto .cfg-poster { display: block; }
-      .cfg.aperto .cfg-app { position: fixed; inset: 0; z-index: 2000; height: 100vh; height: 100dvh; min-height: 0; display: flex; flex-direction: column; background: #f2f3f5; }
-      .cfg-bar { display: flex; align-items: center; justify-content: space-between; padding: 6px 8px 6px 16px; background: #fff; border-bottom: 1px solid #e2e8f0; color: #0f172a; font-weight: 700; }
-      .cfg-bar button { min-height: 44px; min-width: 44px; border: 0; border-radius: .6rem; background: #f1f5f9; color: #0f172a; font-weight: 600; padding: 0 16px; }
-      .cfg-app iframe { flex: 1; min-height: 0; }
+      .cfg-hero { padding: 1.4rem 0 2.2rem; }
+      .cfg-griglia { grid-template-columns: minmax(0,1fr); gap: 0; }
+      .cfg-testo { display: contents; }
+      .cfg-testo h1 { order: 1; font-size: 1.95rem; margin-bottom: .5rem; }
+      .cfg-sotto { order: 2; font-size: 1rem; margin-bottom: 1rem; max-width: none; }
+      .cfg-vetrina { order: 3; }
+      .cfg-cta { order: 4; margin-top: 1rem; display: grid; }
+      .cfg-nota { order: 5; }
+      .cfg-foto { border-radius: 1.1rem; }
+      .cfg-foto img { aspect-ratio: 4/3; }
+      .cfg-prezzo { left: .6rem; bottom: .6rem; padding: .5rem .85rem .6rem; }
+      .cfg-prezzo b { font-size: 1.4rem; }
+      .cfg-tabs { gap: .45rem; margin-top: .6rem; }
+      .cfg-tab { font-size: .82rem; }
+      .cfg.aperto { position: fixed; inset: 0; z-index: 2000; margin: 0; border-radius: 0; }
+      .cfg-app { height: 100vh; height: 100dvh; min-height: 0; }
       body.cfg-blocca { overflow: hidden; }
     }
   </style>
@@ -76,6 +106,31 @@
   </header>
 
   <main id="main-content">
+    <!-- PROVA: configuratore in apertura -->
+    <section id="configuratore" class="cfg-hero">
+      <div class="container cfg-griglia">
+        <div class="cfg-testo">
+          <h1>Crea il tuo mobile e vedi subito il prezzo</h1>
+          <p class="cfg-sotto">Scegli misure, legno e interni. Lo vedi in 3D e il prezzo cambia a ogni scelta.</p>
+          <div class="cfg-cta">
+            <button type="button" class="btn btn-primary-custom" id="cfgVai">Calcola il prezzo</button>
+            <a class="btn btn-outline-custom" id="cfgPrev" target="_blank" rel="noopener" href="https://wa.me/393206284663?text=Ciao%20Francesco%2C%20vorrei%20un%20preventivo%20per%20un%20configuratore%20come%20questo%20sul%20mio%20sito.">Lo voglio sul mio sito</a>
+          </div>
+          <p class="cfg-nota">Gratis e senza registrazione. Prezzi dimostrativi: per ogni azienda si usa il suo listino.</p>
+        </div>
+        <div class="cfg-vetrina">
+          <button type="button" class="cfg-foto" id="cfgApri" aria-label="Apri nel configuratore 3D">
+            <img id="cfgImg" src="prova-home-img/credenza.jpg" alt="Credenza in rovere e paglia di Vienna" width="1100" height="780">
+            <span class="cfg-prezzo"><span id="cfgNome">Credenza, prezzo demo</span><b id="cfgCifra">1.550-1.900 €</b><small id="cfgMis">200 × 80 cm, rovere e paglia</small></span>
+          </button>
+          <div class="cfg-tabs" role="group" aria-label="Scegli un mobile"><button type="button" class="cfg-tab" data-k="credenza" data-es="4" data-n="Credenza" data-m="200 × 80 cm, rovere e paglia" data-p="1.550-1.900 €" aria-pressed="true"><img src="prova-home-img/credenza.jpg" alt="" width="1100" height="780"><span>Credenza</span></button><button type="button" class="cfg-tab" data-k="cucina" data-es="1" data-n="Cucina" data-m="390 cm con colonne" data-p="4.850-6.750 €" aria-pressed="false"><img src="prova-home-img/cucina.jpg" alt="" width="1100" height="780"><span>Cucina</span></button><button type="button" class="cfg-tab" data-k="armadio" data-es="0" data-n="Armadio" data-m="270 × 240 cm, rovere" data-p="3.100-3.850 €" aria-pressed="false"><img src="prova-home-img/armadio.jpg" alt="" width="1100" height="780"><span>Armadio</span></button><button type="button" class="cfg-tab" data-k="bagno" data-es="5" data-n="Bagno" data-m="120 cm con lavabo" data-p="1.300-1.900 €" aria-pressed="false"><img src="prova-home-img/bagno.jpg" alt="" width="1100" height="780"><span>Bagno</span></button></div>
+        </div>
+      </div>
+      <div class="container"><div class="cfg" id="cfg"><div class="cfg-app" id="cfgApp">
+        <div class="cfg-bar"><a class="cfg-chiedi" id="cfgChiedi" target="_blank" rel="noopener" href="https://wa.me/393206284663">Chiedi il preventivo</a><button type="button" id="cfgChiudi">Chiudi</button></div>
+      </div></div></div>
+    </section>
+
     <section class="hero-section">
       <div class="container">
         <div class="hero-flex">
@@ -83,10 +138,10 @@
             <div class="status-badge mb-3">
               <span class="status-dot"></span> Disponibile per nuovi progetti
             </div>
-            <h1 class="display-4 fw-extrabold mb-3">
+            <h2 class="display-4 fw-extrabold mb-3 cfg-saluto">
               Ciao, sono Francesco.<br>
               <span class="text-gradient">Digital Designer.</span>
-            </h1>
+            </h2>
             <p class="h6 text-primary-accent fw-semibold mb-3">
               Graphic Design &bull; UX/UI &bull; AI Automation
             </p>
@@ -289,26 +344,6 @@
       </div>
     </section>
 
-    <!-- PROVA: configuratore integrato nella home -->
-    <section id="configuratore" class="section-padding">
-      <div class="container">
-        <div class="section-header text-center mb-5">
-          <span class="badge-pill mb-2">Provalo dal vivo</span>
-          <h2 class="fw-bold">Configuratore di mobili su misura</h2>
-          <p class="text-secondary">Scegli mobile, misure e finiture: lo vedi in 3D con un prezzo dimostrativo. Lo personalizzo per falegnami e negozi con il loro listino.</p>
-        </div>
-        <div class="cfg" id="cfg">
-          <button type="button" class="cfg-poster" id="cfgApri" aria-label="Avvia il configuratore 3D">
-            <img src="configuratore-mobili-foto/anteprima.jpg" alt="Credenza in rovere e paglia di Vienna nel configuratore 3D" width="1200" height="630" loading="lazy">
-            <span class="btn btn-primary-custom">Avvia il configuratore</span>
-          </button>
-          <div class="cfg-app" id="cfgApp">
-            <div class="cfg-bar"><span>Mobili su misura</span><button type="button" id="cfgChiudi">Chiudi</button></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- Sezione: Gallery con inquadratura sulla tavoletta grafica a sinistra -->
     <section id="gallery" class="section-padding bg-light-subtle">
       <div class="container">
@@ -420,27 +455,37 @@
   <script>
     /* il configuratore si carica solo quando serve, cosi' la home resta veloce */
     (function () {
-      const box = document.getElementById('cfg'), app = document.getElementById('cfgApp'), stretto = matchMedia('(max-width: 991.98px)');
-      let quadro = null;
-      function chiudi() { box.classList.remove('aperto'); document.body.classList.remove('cfg-blocca'); document.getElementById('cfgApri').focus({ preventScroll: true }); }
-      document.getElementById('cfgApri').addEventListener('click', () => {
+      const $ = i => document.getElementById(i), box = $('cfg'), stretto = matchMedia('(max-width: 991.98px)');
+      let quadro = null, pronto = false, scelto = document.querySelector('.cfg-tab'), aperto = '', da = null;
+      const alt = { credenza: 'Credenza in rovere e paglia di Vienna', cucina: 'Cucina lineare verde salvia con piano in rovere', armadio: 'Armadio in rovere a sei ante', bagno: 'Mobile bagno sospeso in rovere con lavabo e specchio' };
+      document.querySelectorAll('.cfg-tab').forEach(t => t.addEventListener('click', () => {
+        scelto = t; document.querySelectorAll('.cfg-tab').forEach(x => x.setAttribute('aria-pressed', x === t));
+        $('cfgImg').src = 'prova-home-img/' + t.dataset.k + '.jpg'; $('cfgImg').alt = alt[t.dataset.k];
+        $('cfgNome').textContent = t.dataset.n + ', prezzo demo'; $('cfgCifra').textContent = t.dataset.p; $('cfgMis').textContent = t.dataset.m;
+      }));
+      /* apre il configuratore proprio sul mobile scelto */
+      function esempio() { if (!pronto || aperto === scelto.dataset.es) return; aperto = scelto.dataset.es; const b = quadro.contentDocument.querySelector('[data-s="' + aperto + '"]'); if (b) b.click(); }
+      function chiudi() { box.classList.remove('aperto'); document.body.classList.remove('cfg-blocca'); if (da) da.focus({ preventScroll: true }); }
+      function apri(e) {
+        da = e.currentTarget;
         if (!quadro) {
           quadro = document.createElement('iframe');
-          quadro.title = 'Configuratore 3D di mobili su misura';
-          quadro.allow = 'clipboard-write';
+          quadro.title = 'Configuratore 3D di mobili su misura'; quadro.allow = 'clipboard-write';
           quadro.addEventListener('load', () => {
             const d = quadro.contentDocument, s = d.createElement('style');
             s.textContent = 'body>header,body>footer{display:none!important}#esempi{padding-top:14px}.app{padding-bottom:110px!important}';
-            d.head.append(s);
+            d.head.append(s); pronto = true; aperto = ''; esempio();
           });
-          quadro.src = 'configuratore-mobili-foto/';
-          app.append(quadro);
+          quadro.src = 'configuratore-mobili-foto/'; $('cfgApp').append(quadro);
         }
-        box.classList.add('aperto');
-        if (stretto.matches) { document.body.classList.add('cfg-blocca'); history.pushState({ cfg: 1 }, ''); document.getElementById('cfgChiudi').focus(); }
-        else box.scrollIntoView({ block: 'center' });
-      });
-      document.getElementById('cfgChiudi').addEventListener('click', () => { history.state && history.state.cfg ? history.back() : chiudi(); });
+        box.classList.add('aperto'); esempio();
+        if (stretto.matches) { document.body.classList.add('cfg-blocca'); history.pushState({ cfg: 1 }, ''); $('cfgChiudi').focus(); }
+        else box.scrollIntoView({ block: 'start' });
+      }
+      /* il preventivo parte con la configurazione gia' scritta */
+      $('cfgChiedi').addEventListener('click', () => { const w = pronto && quadro.contentDocument.getElementById('wa'); if (w) $('cfgChiedi').href = w.href; });
+      $('cfgVai').addEventListener('click', apri); $('cfgApri').addEventListener('click', apri);
+      $('cfgChiudi').addEventListener('click', () => { if (stretto.matches && history.state && history.state.cfg) history.back(); else { chiudi(); $('configuratore').scrollIntoView(); } });
       addEventListener('popstate', () => { if (box.classList.contains('aperto') && stretto.matches) chiudi(); });
     })();
   </script>
