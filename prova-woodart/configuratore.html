@@ -203,6 +203,18 @@ body.ai.kb .view{flex-basis:30%}body.ai.kb .tabs,body.ai.kb .cn,body.ai.kb #view
 <p class="note">Pensili e colonne hanno i loro vani: li scegli in Interno.</p>
 </div></details>
 
+<details class="sec" open id="secO"><summary><b>Isola e penisola</b><span class="val" id="v13"></span></summary><div class="body">
+<div class="g"><label class="f">Aggiungi<select id="iso"><option value="no" selected>Niente</option><option value="iso">Isola</option><option value="pen">Penisola</option></select></label>
+<label class="f io">Cosa ci metti<select id="ifu"><option value="con">Solo contenitori</option><option value="pco">Piano cottura</option><option value="lvl">Lavello</option></select></label>
+<label class="f io">Lunghezza (mm)<input id="iw" type="number" inputmode="numeric" min="800" max="4000" value="1800"></label>
+<label class="f io">Profondità mobili (mm)<input id="idp" type="number" inputmode="numeric" min="350" max="1000" value="600"></label>
+<label class="f io">Sporgenza piano snack (mm)<input id="ov" type="number" inputmode="numeric" min="0" max="500" value="300"></label>
+<label class="f io" id="igW">Passaggio dalla cucina (mm)<input id="ig" type="number" inputmode="numeric" min="700" max="2000" value="1100"></label>
+<label class="f io" id="ilsW">Lato della penisola<select id="ils"><option value="sx" selected>A sinistra</option><option value="dx">A destra</option></select></label></div>
+<label class="chk io"><input type="checkbox" id="sga" checked>Mostra gli sgabelli (non inclusi)</label>
+<p class="note" id="isoN"></p>
+</div></details>
+
 <details class="sec" open><summary><b>Ante</b><span class="val" id="v3"></span></summary><div class="body">
 <label class="f">Apertura<select id="ap"><option value="bat" selected>Battenti</option><option value="sco">Scorrevoli</option><option value="no">Senza ante, a giorno</option></select></label>
 <div id="antW" style="display:grid;gap:14px"><div class="cards" id="modelli" role="radiogroup" aria-label="Modello delle ante"></div>
@@ -1873,6 +1885,7 @@ const PREZZI={
  appoggio:{zoc:0,pie:60,sos:70},specchiera:180, /* a mobile */
  inserto:{lis:12,mic:14,pel:16,str:28}, /* al metro */
  classico:{cornice:95,arco:130,frontone:210,zoccolo:45,lesena:95}, /* al metro; le lesene al pezzo */
+ isola:220, /* montaggio di isola o penisola */
  lavoroFisso:180,lavoroVano:110,
  posizione:{lib:1,nic:1.08,mur:1.1,ang:1.12,man:1.2,sot:1.25}, /* moltiplica tutto */
  fascia:[.92,1.12],fasciaRilievo:[.9,1.25], /* larghezza della fascia mostrata */
@@ -1884,7 +1897,7 @@ const LIMITI={larghezza:4000,altezza:2600,profondita:700};
 const T0=18,TA=22,ZOC=80,FAS=30,RIE=40; /* spessore struttura, ante, zoccolo, fasce verso il muro, fascia d'angolo */
 const PIA=20; /* spessore del piano; in cucina 40 */
 const Q=(...a)=>a.map(x=>typeof x==='string'?{i:x,w:0,d:'std'}:{i:x[0],w:x[1]||0,d:x[2]||'std'});
-const ALTI=['lib','nic','mur','ang','man','sot'],BB={ril:false,pie:'zoc',hb:80,pia:'no',ap:'bat',sop:false,sopra:'no',col:'no',lbo:'0',ph:400,pd:330,pg:500,cw:600,ch:2150,cim:'no',les:false,zsa:false,ins:'no',dis:'ang',fre:'P 02',fsl:'Classica',bug:'Due bugne rette',lem:'std',bin:false};
+const ALTI=['lib','nic','mur','ang','man','sot'],BB={ril:false,pie:'zoc',hb:80,pia:'no',ap:'bat',sop:false,sopra:'no',col:'no',lbo:'0',ph:400,pd:330,pg:500,cw:600,ch:2150,cim:'no',les:false,zsa:false,ins:'no',dis:'ang',fre:'P 02',fsl:'Classica',bug:'Due bugne rette',lem:'std',bin:false,iso:'no'};
 /* decori classici: cornice in alto, lesene ai lati, zoccolo sagomato. Solo mobili alti e dritti */
 const LES=80,decOk=s=>!s.bas&&['lib','nic','mur'].includes(s.tipo)&&s.H>=1200,deco=s=>decOk(s)?{c:s.cim||'no',l:!!s.les,z:!!s.zsa&&s.pie==='zoc'&&s.hb>=60}:{c:'no',l:false,z:false},altCim=s=>({no:0,dri:130,arc:clamp(Math.round(s.W*.085),150,230),m1:clamp(Math.round(s.W*.12),190,300),m2:112,m3:112,m4:112,m5:112}[deco(s).c]);
 /* ogni mobile: posizioni possibili, interni possibili, misure di partenza, larghezza tipica di un vano */
@@ -1897,7 +1910,7 @@ const MOB=[
  {k:'cas',n:'Cassettiera',t:['lib','nic'],bas:1,p:700,ints:['est','rip','vuo'],d:{w:1350,h:850,d:480,hb:60,pia:'fin',A:Q('est','est')},i:'<path d="M7 10h38v34H7zM26 10v34M7 21h38M7 32h38M14 15h5M33 15h5M14 26h5M33 26h5M14 38h5M33 38h5"/>'},
  {k:'com',n:'Comodino',t:['lib'],bas:1,p:500,dec:'lib',ints:['est','rip','vuo'],d:{w:500,h:480,d:430,pie:'sos',hb:200,pia:'fin',A:Q('est')},i:'<path d="M10 20h32v18H10zM10 29h32M23 24h6M23 33h6M22 20l2-8h4l2 8M18 12h16l-3-8H21z"/>'},
  {k:'bag',n:'Mobile bagno',t:['lib','nic'],bas:1,p:700,ints:['est','rip','lav','vuo'],d:{w:1200,h:850,d:500,pie:'sos',hb:350,pia:'mar',lbo:'1',sopra:'spe',A:Q('est','est'),P:Q('rip','rip'),ph:650,pd:180,pg:350},i:'<path d="M6 26h40v16H6zM26 26v16M16 26c-2-6-2-7-2-7h24s0 1-2 7M14 4h24v9H14z"/>'},
- {k:'cuc',n:'Cucina',t:['lib','ang','nic'],bas:1,p:600,dec:'sto',ints:['est','rip','lvl','pco','for','lvs','lav','vuo'],cints:['fri','for','rip','vuo'],d:{w:3900,h:900,d:600,hb:120,pia:'pie',sopra:'pen',ph:720,pd:350,pg:550,col:'dx',cw:1200,ch:2160,A:Q(['lvs',600],'lvl','est',['pco',600]),B:Q('est','rip'),P:Q('rip','rip','rip','rip'),C:Q('fri','for')},i:'<path d="M4 28h30v18H4zM14 28v18M24 28v18M4 6h30v11H4zM19 6v11M36 6h12v40H36zM36 24h12"/>'},
+ {k:'cuc',n:'Cucina',t:['lib','ang','nic'],bas:1,p:600,dec:'sto',ints:['est','rip','lvl','pco','for','lvs','lav','vuo'],cints:['fri','for','rip','vuo'],d:{iso:'no',iw:1800,idp:600,ov:300,ig:1100,ils:'sx',I:Q('est','rip','est'),w:3900,h:900,d:600,hb:120,pia:'pie',sopra:'pen',ph:720,pd:350,pg:550,col:'dx',cw:1200,ch:2160,A:Q(['lvs',600],'lvl','est',['pco',600]),B:Q('est','rip'),P:Q('rip','rip','rip','rip'),C:Q('fri','for')},i:'<path d="M4 28h30v18H4zM14 28v18M24 28v18M4 6h30v11H4zM19 6v11M36 6h12v40H36zM36 24h12"/>'},
  {k:'scr',n:'Scrivania',t:['lib','nic'],bas:1,p:700,dec:'lib',ints:['gin','est','rip','vuo'],d:{w:1500,h:750,d:650,hb:40,pia:'leg',sopra:'men',pd:240,pg:480,A:Q(['est',420],'gin')},i:'<path d="M5 18h42M7 18v28h13V18M7 27h13M7 36h13M45 18v28"/>'},
  {k:'sca',n:'Scarpiera',t:['lib','nic'],bas:1,p:700,ints:['sla','sca','rip','est','vuo'],d:{w:1200,h:1250,d:240,hb:60,pia:'fin',A:Q('sla','sla')},i:'<path d="M9 6h34v40H9zM26 6v40M9 19h34M9 32h34M15 10h5M32 10h5M15 23h5M32 23h5M15 37h5M32 37h5"/>'},
  {k:'pan',n:'Panca',t:['lib','nic'],bas:1,p:600,ints:['est','vuo','rip'],d:{w:1400,h:480,d:420,hb:60,pia:'cus',ap:'no',sopra:'no',A:Q('est','est')},i:'<path d="M5 22h42v7H5zM7 29v17h38V29M26 29v17M14 37h5M33 37h5"/>'}];
@@ -1969,6 +1982,8 @@ const STILI=()=>[['Armadio in rovere',X('arm',{mod:'lis',fin:'rn',man:'gol',met:
  ['Bagno sospeso',X('bag',{mod:'dog',fin:'rn',man:'gol',met:'ner',muro:'#ffffff',pav:'gre',cas:'bia'})],
  ['Armadio in nicchia',X('arm',{tipo:'nic',w:1800,h:2600,mod:'lis',fin:'mu',man:'nes',met:'ner',sop:true,cas:'bia',A:Q('dop','cas')})],
  ['Armadio classico',X('arm',{w:2300,h:2550,hb:120,mod:'cla',fin:'mg',man:'sta',met:'ott',cim:'dri',les:true,zsa:true,cas:'noc',vetro:'sat',A:Q('lun','rca',['rip',0,'vde'])})],
+ ['Cucina con isola',X('cuc',{mod:'lis',fin:'sv',man:'gol',met:'ner',pia:'leg',cas:'bia',muro:'#ffffff',pav:'gre',w:4200,iso:'iso',iw:2100,A:Q(['lvs',600],'lvl','est','est'),I:Q('est','pco','est')})],
+ ['Cucina con penisola',X('cuc',{mod:'cor',fin:'bi',man:'pom',met:'ott',pia:'leg',cas:'bia',muro:'#e4e0d8',pav:'par',w:3300,iso:'pen',iw:1500,ils:'sx'})],
  ['Armadio con inglesina',X('arm',{w:2000,h:2400,mod:'fin',fsl:'Inglesina 6 vetri',dis:'no',vetro:'sat',fin:'bi',man:'pom',met:'bra',cim:'m2',cas:'rov',muro:'#b9c0ae'})],
  ['Armadio pantografato',X('arm',{w:2400,h:2400,mod:'fre',fre:'P 18',fin:'bi',man:'pom',met:'ott',cas:'bia',muro:'#b9c0ae'})],
  ['Mansarda',X('arm',{tipo:'man',lato:'dx',w:3400,h:2500,h2:1300,mod:'cor',fin:'bi',man:'pom',met:'ott',cas:'rov',muro:'#b9c0ae',A:Q('lun','cas','dop','rip')})]];
@@ -2182,20 +2197,21 @@ const pick=n=>document.querySelector(`[name=${n}]:checked`).value,num=(id,a,b,d)
 const txt=e=>$(e).selectedOptions[0].textContent,inc=t=>t==='man'||t==='sot',tra=t=>t==='nic'||t==='mur';
 const cop=a=>a.map(x=>({...x}));
 /* gruppi di vani: 0 corpo, 1 seconda ala, 2 pensili, 3 colonne */
-const SET=['A','B','P','C'],SN=['Mobile','Seconda ala','Pensili','Colonne'];let G4=[Q('lun','rca','dop'),Q('sca','dop'),Q('rip','rip'),Q('rip')],sel=[0,0],toccate=false;
+const SET=['A','B','P','C','I'],SN=['Mobile','Seconda ala','Pensili','Colonne','Isola'];let G4=[Q('lun','rca','dop'),Q('sca','dop'),Q('rip','rip'),Q('rip'),Q('est','rip','est')],sel=[0,0],toccate=false;
 const PIUM=['est','pco','sla','for','gin'];
 function St(){const mob=pick('mob'),mb=by(MOB,mob),tipo=pick('tipo'),bas=!!mb.bas,H=num('h',250,3200,2400),D=num('d',150,1000,600),W=num('w',300,6000,2700),ap=inc(tipo)&&$('ap').value==='sco'?'bat':$('ap').value;
  return{mob,bas,tipo,W,H,D,W2:Math.max(num('w2',1100,5000,2300),D+RIE+400),H2:Math.min(num('h2',400,3000,1300),H-100),c:$('lato').value==='sx'?-1:1,ap,mod:pick('mod'),fin:pick('fin'),man:pick('man'),met:$('met').value,vetro:$('vetro').value,dis:$('dis').value,ins:$('ins').value,fre:$('fre').value,fsl:$('fsl').value,bug:$('bug').value,lem:$('lem').value,bin:$('bin').checked&&ap==='sco',inm:$('inm').value,asp:$('asp').value,cc:$('cc').value,cas:$('cas').value,
  pie:$('pie').value,hb:Math.min(num('hb',0,1200,0),H-150),pia:inc(tipo)||tipo==='mur'||tipo==='nic'&&!bas?'no':$('pia').value,lbo:mob==='bag'?+$('lbo').value:0,
  sopra:bas?$('sopra').value:'no',ph:num('ph',200,1300,400),pd:num('pd',120,600,330),pg:num('pg',200,1500,500),col:bas?$('col').value:'no',cw:Math.min(num('cw',300,2400,600),W-(tipo==='ang'?D+RIE:0)-400),ch:Math.max(num('ch',1000,3000,2150),H+100),
+ iso:mob!=='cuc'||$('iso').value==='pen'&&tipo!=='lib'?'no':$('iso').value,iw:num('iw',800,4000,1800),idp:num('idp',350,1000,600),ov:$('ov').value.trim()===''?300:clamp(Math.round(+$('ov').value)||0,0,500),ig:num('ig',700,2000,1100),il:($('col').value==='no'?$('ils').value:$('col').value==='dx'?'sx':'dx')==='sx'?-1:1,sga:$('sga').checked,
  ril:$('ril').checked,sop:$('sop').checked,led:$('led').checked,amm:$('amm').checked,ves:$('ves').checked,arr:$('arr').checked,cim:$('cim').value,les:$('les').checked,zsa:$('zsa').checked,pav:$('pav').value,muro:$('muro').value}}
 
 for(const[id,q]of[['modelli',e=>/mod_(vde|fin|bug)/.test(e.id)],['vd',e=>e.value==='vde']])$(id).addEventListener('change',e=>{if(!q(e.target))return;if($('vetro').value==='fum')$('vetro').value='sat';if(e.target.id==='mod_fin'||e.target.id==='mod_bug')$('dis').value='no';else if($('dis').value==='no')$('dis').value='ang'},true);
 
 /* ---------- costruzione: da qui nascono sia il 3D sia la distinta ---------- */
 const latoF=s=>deco(s).l?LES:tra(s.tipo)?FAS:0,largo=s=>(tra(s.tipo)||deco(s).l?s.W-2*latoF(s):s.tipo==='ang'?s.W-s.D-RIE:s.W)-(s.col==='no'?0:s.cw);
-const largoG=(s,i)=>i===1?s.W2-s.D-RIE:i===3?s.cw:i===2?(s.tipo==='ang'?s.W-(s.col==='no'?0:s.cw):largo(s)):largo(s);
-const attivo=(s,i)=>i===0||i===1&&s.tipo==='ang'||i===2&&s.sopra==='pen'||i===3&&s.col!=='no';
+const largoG=(s,i)=>i===4?s.iw:i===1?s.W2-s.D-RIE:i===3?s.cw:i===2?(s.tipo==='ang'?s.W-(s.col==='no'?0:s.cw):largo(s)):largo(s);
+const attivo=(s,i)=>i===0||i===1&&s.tipo==='ang'||i===2&&s.sopra==='pen'||i===3&&s.col!=='no'||i===4&&s.iso!=='no';
 function vani(m,w){const tot=w-T0,f=m.reduce((a,x)=>a+(x.w||0),0),na=m.filter(x=>!x.w).length;
  if(!na)return m.map(x=>x.w/f*tot);const r=(tot-f)/na;return r<250?m.map(()=>tot/m.length):m.map(x=>x.w||r)}
 function dentro(k,yb,yt){const h=yt-yb,o={sh:[],rod:[],dr:[],sc:[],lav:0,div:0},even=(a,b,st)=>{const n=Math.max(0,Math.round((b-a)/st)-1);for(let i=1;i<=n;i++)o.sh.push(a+(b-a)*i/(n+1))};
@@ -2218,7 +2234,7 @@ function layout(s){const wings=[],slope=inc(s.tipo),DE=deco(s),CH_=altCim(s),FT=
  const wing=(w,mods,top,id,D,hb,foot,ap)=>{const Dc=ap==='no'?D:ap==='sco'?D-90:D-TA,P=[],doors=[],bay=[],x0=-w/2,ps=vani(mods,w),X=[x0];ps.forEach(p=>X.push(X[X.length-1]+p));
   const F=v=>typeof v==='function'?v:()=>v,add=(n,xa,xb,b,t,z0,z1,r,k=0)=>P.push({n,xa,xb,b:F(b),t:F(t),z0,z1,r,k}),top_=x=>top(x)-T0,N=mods.length,mt=Math.min(top(x0),top(-x0)),zoc=foot==='zoc'&&hb>=20;
   const sop=s.sop&&!s.bas&&!slope&&mt>=2100&&ap==='bat',ys=sop?mt-clamp(mt-2050,380,620):0,gin=k=>mods[k]&&mods[k].i==='gin';
-  X.forEach((x,k)=>{const est=k===0||k===N,vis=est&&!tra(s.tipo)&&!(id===0&&s.col!=='no'&&k===(L_.cs>0?N:0))&&!(id===3&&k===(L_.cs>0?0:N)&&s.H>=s.ch);add(vis?'Fianco a vista':'Fianco',x,x+T0,gin(k)||gin(k-1)||est&&foot==='zoc'?0:hb,top,0,ap==='sco'&&est?D:Dc,vis?'fia':'cas',Math.min(k,N-1))});
+  X.forEach((x,k)=>{const est=k===0||k===N,vis=est&&(id===4||!tra(s.tipo))&&!(id===0&&s.col!=='no'&&k===(L_.cs>0?N:0))&&!(id===3&&k===(L_.cs>0?0:N)&&s.H>=s.ch);add(vis?'Fianco a vista':'Fianco',x,x+T0,gin(k)||gin(k-1)||est&&foot==='zoc'?0:hb,top,0,ap==='sco'&&est?D:Dc,vis?'fia':'cas',Math.min(k,N-1))});
   mods.forEach((m,k)=>{const a=X[k]+T0,b=X[k+1],yb=hb+T0,yt=Math.min(top(a),top(b))-T0,ki=(slope||ap==='sco')&&PIUM.includes(m.i)?'rca':m.i;
    if(ki!=='gin'){add('Fondo',a,b,hb,hb+T0,8,Dc,'cas',k);add('Schienale',a,b,hb,top_,0,8,'sch',k)}else add('Traversa posteriore',a,b,yt-250,yt,20,38,'cas',k);
    add('Cielo',a,b,top_,top,8,Dc,'cas',k);
@@ -2257,10 +2273,16 @@ function layout(s){const wings=[],slope=inc(s.tipo),DE=deco(s),CH_=altCim(s),FT=
  if(s.sopra==='men'){for(let i=0;i<2;i++)M.add('Mensola',-w/2,w/2,y1+i*330,y1+i*330+22,0,s.pd,'men');HT=y1+560}
  if(s.sopra==='spe')HT=y1-150+800;
  if(cw){const g=wing(cw,G4[3],()=>s.ch,3,s.D,s.hb,s.pie,s.ap==='sco'?'bat':s.ap);g.x=L_.cs*(s.W/2-(tra(s.tipo)?FAS:0)-cw/2);wings.push(g);HT=Math.max(HT,s.ch)}
- return{wings,Dc:M.Dc,hc,HT,tp,xm:M.x}}
+ /* isola e penisola: fronti verso la cucina, retro finito e piano snack verso la stanza */
+ let io=null;if(s.iso!=='no'){const q=s.il,pen=s.iso==='pen',hi=s.pie==='sos'?120:s.hb,g=wing(s.iw,G4[4],()=>s.H-tp,4,s.idp,hi,s.pie==='sos'?'zoc':s.pie,s.ap==='sco'?'bat':s.ap),e=pen?s.D+RIE:0,xa=-s.iw/2-(q>0?e:0),xb=s.iw/2+(q<0?e:0),ov=tp?s.ov:0;
+  g.add(pen?'Pannello retro penisola':'Pannello retro isola',xa,xb,0,s.H-tp,-TA,0,'fia');
+  if(pen){const f=q>0?-s.iw/2-RIE:s.iw/2;g.add('Fascia d\'angolo',f,f+RIE,0,s.H-tp,g.Dc-(s.ap==='no'?TA:0),g.Dc+(s.ap==='no'?0:TA),'fas')}
+  if(tp){const z0=-TA-ov-(ov?0:15),k=s.D+20;if(pen){g.add('Piano',q>0?xa:xb-k,q>0?xa+k:xb,s.H-tp,s.H,z0,s.idp,'pia');g.add('Piano',q>0?xa+k:-s.iw/2-15,q>0?s.iw/2+15:xb-k,s.H-tp,s.H,z0,s.idp+20,'pia')}else g.add('Piano',-s.iw/2-15,s.iw/2+15,s.H-tp,s.H,z0,s.idp+20,'pia')}
+  const tot=s.idp+TA+ov;if(pen){g.ry=-q*Math.PI/2;g.px=q*(s.W/2+s.idp);g.pz=s.D+RIE+s.iw/2;io={pen,q,z:s.D+RIE+s.iw,w:s.W+tot,x:q*tot/2}}else{g.ry=Math.PI;g.px=an?s.c*(s.W/2-s.D-s.iw/2-Math.max(s.ig,(s.W-s.D-s.iw)/2)):0;g.pz=s.D+s.ig+s.idp;io={pen,q:0,z:g.pz+TA+ov,w:Math.max(s.W,s.iw),x:0}}g.ov=ov;wings.push(g)}
+ return{wings,Dc:M.Dc,hc,HT,tp,xm:M.x,io}}
 function distinta(L){const m=new Map(),area={};L.wings.forEach(g=>{const put=(n,d,r)=>{d=d.map(Math.round).sort((a,b)=>b-a);const k=n+d.join('x');const e=m.get(k)||{n,d,q:0};e.q++;m.set(k,e);area[r]=(area[r]||0)+d[0]*d[1]/1e6};
   g.P.forEach(p=>put(p.n,[p.xb-p.xa,Math.max(p.t(p.xa)-p.b(p.xa),p.t(p.xb)-p.b(p.xb)),p.z1-p.z0],p.r==='sch'?'sch':p.r==='cas'?'cas':p.r==='pia'?'pia':'fro'));
-  g.doors.forEach(d=>put(d.up?'Anta sopralzo':d.fr==='dr'?'Frontale cassettone':d.fr?'Ribalta':g.id===2?'Anta pensile':g.id===3?'Anta colonna':'Anta',[d.w,Math.max(d.tl,d.tr)-d.b,TA],'fro'))});
+  g.doors.forEach(d=>put(d.up?'Anta sopralzo':d.fr==='dr'?'Frontale cassettone':d.fr?'Ribalta':g.id===2?'Anta pensile':g.id===3?'Anta colonna':g.id===4?'Anta isola':'Anta',[d.w,Math.max(d.tl,d.tr)-d.b,TA],'fro'))});
  return{list:[...m.values()],area}}
 
 /* ---------- listino modificabile ---------- */
@@ -2272,7 +2294,7 @@ const VOCI=[["Struttura interna, al m²",[['struttura.lino','Effetto lino'],['st
  ["Decori classici",[['classico.cornice','Cornice dritta, al metro'],['classico.arco','Cornice con arco, al metro'],['classico.frontone','Frontone intagliato, al metro'],['classico.zoccolo','Zoccolo sagomato, al metro'],['classico.lesena','Lesena, al pezzo']]],
  ["Piani, al m²",[['piano.leg','Rovere'],['piano.mar','Marmo chiaro'],['piano.pie','Pietra scura'],['piano.bia','Quarzo bianco'],['piano.cus','Cuscino']]],
  ["Ferramenta e accessori, al pezzo",[['anta','Cerniere per anta'],['scorrevole','Binario per anta'],['binario','Binario country a vista, a mobile'],['cassetto','Cassetto'],['ribalta','Ribalta'],['ammortizzata','Chiusura ammortizzata'],['led','Luci LED, a vano'],['appenderia','Appenderia, al metro'],...MAN.map(m=>['maniglia.'+m.k,m.k==='nes'?'Apertura a pressione':'Maniglia: '+m.n.toLowerCase()]),['appoggio.pie','Piedini, a mobile'],['appoggio.sos','Fissaggio sospeso'],['specchiera','Specchio sopra']]],
- ["Manodopera",[['lavoroFisso','Fisso a mobile'],['lavoroVano','Per ogni vano']]]];
+ ["Manodopera",[['lavoroFisso','Fisso a mobile'],['lavoroVano','Per ogni vano'],['isola','Isola o penisola, montaggio']]]];
 const DEMO=JSON.parse(JSON.stringify(PREZZI)),leggi=(o,p)=>p.split('.').reduce((a,k)=>a[k],o),scrivi=(p,v)=>{const k=p.split('.'),u=k.pop();k.reduce((a,x)=>a[x],PREZZI)[u]=v},TUTTE=VOCI.flatMap(g=>g[1]);
 const mio=()=>TUTTE.some(([p])=>leggi(PREZZI,p)!==leggi(DEMO,p)),okN=v=>typeof v==='number'&&isFinite(v)&&v>=0&&v<100000;
 $('lis').innerHTML=VOCI.map(([n,v])=>`<details><summary><b>${n}</b></summary><div class="g">${v.map(([p,l])=>`<label class="f">${l}<input type="number" inputmode="decimal" min="0" step="1" id="l_${p.replace('.','_')}" data-p="${p}"></label>`).join('')}</div></details>`).join('');
@@ -2291,7 +2313,7 @@ function prezzo(s,L){const P=PREZZI,f=legnoM2(s),v={str:0,fro:0,pia:0,fer:0,lav:
   g.doors.forEach(d=>{const m=d.w*(Math.max(d.tl,d.tr)-d.b)/1e6;v.fro+=m*(d.kd==='vet'?P.vetro:d.kd==='vde'?P.vetroDecorato:d.kd==='spe'?P.specchio:f+(d.kd==='fre'?(d.fr&&catF(s.fre)!=='p'?0:P.fresatura[catF(s.fre)]):P.modello[d.kd]||0));
    v.fer+=(d.fr==='dr'?P.cassetto:d.fr?P.ribalta:g.ap==='sco'?P.scorrevole:P.anta)+P.maniglia[s.man]+(s.amm?P.ammortizzata:0)});
   g.bay.forEach(b=>{v.lav+=P.lavoroVano;v.fer+=b.dr.length*(P.cassetto+(s.amm?P.ammortizzata:0))+b.rod.length*(b.b-b.a)/1000*P.appenderia;if(s.led&&b.ki!=='est'&&b.ki!=='pco'&&b.ki!=='sla'&&b.ki!=='gin')v.fer+=P.led});v.fer+=g.id===2?0:P.appoggio[g.foot]});
- if(s.sopra==='spe')v.fer+=P.specchiera;
+ if(s.sopra==='spe')v.fer+=P.specchiera;if(s.iso!=='no')v.lav+=P.isola;
  if(s.ins!=='no')L.wings.forEach(g=>g.doors.forEach(d=>v.fro+=metriIns(s,d)*P.inserto[s.inm]));
  {const d=deco(s),K=P.classico,ml=(s.W+(s.tipo==='lib'?2*s.D:0))/1000;if(cimD(d.c))v.fro+=ml*K.cornice;if(cimA(d.c))v.fro+=s.W/1000*(d.c==='m1'?K.frontone:K.arco);if(s.bin)v.fer+=P.binario;if(d.z)v.fro+=ml*K.zoccolo;if(d.l)v.fro+=2*K.lesena}
  for(const k in v)v[k]*=P.posizione[s.tipo];
@@ -2308,12 +2330,13 @@ function varianti(s,tot){const put=(l,on,f)=>{let e=l.querySelector('small');if(
 /* ---------- comandi e testi ---------- */
 let prezzoTxt='',sumText='',disText='',prevT='lib',prevM='arm';
 const cur=()=>G4[sel[0]][sel[1]];
-const lista=(mb,i)=>i===3?mb.cints||['rip','rca','vuo','gri']:i===2?mb.ints.filter(k=>['rip','gri','vuo'].includes(k)):mb.ints;
+const lista=(mb,i)=>i===4?mb.ints.filter(k=>k!=='lav'):i===3?mb.cints||['rip','rca','vuo','gri']:i===2?mb.ints.filter(k=>['rip','gri','vuo'].includes(k)):mb.ints;
 function sync(){const mk_=pick('mob'),mb=by(MOB,mk_);
  if(mk_!==prevM){prevM=mk_;toccate=false;carica({tipo:'lib',...BB,...mb.d})}
  document.querySelectorAll('#tipi .card').forEach(l=>l.hidden=!mb.t.includes(l.dataset.k));if(!mb.t.includes(pick('tipo')))$('tipo_lib').checked=true;const t=pick('tipo');
  if(t!==prevT){if(!toccate){const d=by(TIPI,t).d;for(const k in d)if(!mb.bas||k==='w2')$(k).value=d[k]}prevT=t}
- $('secS').hidden=!mb.bas;$('piaW').hidden=inc(t)||t==='mur'||t==='nic'&&!mb.bas;$('lboW').hidden=mk_!=='bag';$('hbL').textContent={zoc:'Altezza zoccolo (mm)',pie:'Altezza piedini (mm)',sos:'Altezza da terra (mm)'}[$('pie').value];
+ $('secS').hidden=!mb.bas;$('secO').hidden=mk_!=='cuc';$('iso').options[2].disabled=t!=='lib';if(t!=='lib'&&$('iso').value==='pen')$('iso').value='no';{const v=$('iso').value;document.querySelectorAll('.io').forEach(e=>e.hidden=v==='no');if(v!=='iso')$('igW').hidden=true;if(v!=='pen'||$('col').value!=='no')$('ilsW').hidden=true;$('ifu').value=(G4[4].find(x=>x.i==='pco'||x.i==='lvl')||{i:'con'}).i;$('v13').textContent=txt('iso');$('isoN').textContent=v==='no'?(t==='lib'?'L\'isola sta al centro della stanza, la penisola parte dalla fine della cucina.':'La penisola si può fare con la cucina a parete. Qui puoi aggiungere l\'isola.'):v==='pen'&&$('col').value!=='no'?'La penisola parte dal lato opposto alle colonne. I suoi vani si scelgono in Interno.':'I suoi vani si scelgono in Interno.'}
+$('piaW').hidden=inc(t)||t==='mur'||t==='nic'&&!mb.bas;$('lboW').hidden=mk_!=='bag';$('hbL').textContent={zoc:'Altezza zoccolo (mm)',pie:'Altezza piedini (mm)',sos:'Altezza da terra (mm)'}[$('pie').value];
  const so=$('sopra').value;document.querySelectorAll('.sp').forEach(e=>e.hidden=so==='no'||so==='spe');$('phW').hidden=so!=='pen';document.querySelectorAll('.cl').forEach(e=>e.hidden=$('col').value==='no');
  const sl=inc(t),an=t==='ang';$('latoW').hidden=!sl&&!an;$('latoL').textContent=sl?'Lato basso':'Angolo';$('w2W').hidden=!an;$('h2W').hidden=!sl;
  $('wL').textContent=t==='nic'?'Larghezza nicchia (mm)':t==='mur'?'Da muro a muro (mm)':an?'Prima ala (mm)':'Larghezza (mm)';$('hL').textContent=t==='nic'&&!mb.bas?'Altezza nicchia (mm)':t==='mur'?'Altezza soffitto (mm)':sl?'Altezza lato alto (mm)':'Altezza (mm)';
@@ -2327,7 +2350,7 @@ function sync(){const mk_=pick('mob'),mb=by(MOB,mk_);
  $('int_'+c.i).checked=true;if(document.activeElement!==$('vw'))$('vw').value=c.w||'';$('vd').value=c.d;
  {const ok=decOk(s),d=deco(s);$('decW').hidden=!ok;$('decN').hidden=ok;$('zsa').disabled=s.pie!=='zoc';$('v11').textContent=!ok?'Non qui':[d.c!=='no'&&'Cornice',d.l&&'Lesene',d.z&&'Zoccolo'].filter(Boolean).join(', ')||'Nessuno'}
  {const c=k=>pick('mod')===k||G4.some((m,i)=>attivo(s,i)&&m.some(x=>x.d===k));const vb=pick('mod')==='fin'||pick('mod')==='bug'&&/vetro/.test(s.bug);$('vetroW').hidden=!c('vet')&&!c('vde')&&!vb;$('disW').hidden=!c('vde')&&!vb;$('fslW').hidden=pick('mod')!=='fin';$('bugW').hidden=pick('mod')!=='bug';$('binW').hidden=ap!=='sco';$('lemW').hidden=!s.les;$('insW').hidden=pick('mod')!=='lis';$('freW').hidden=pick('mod')!=='fre';$('inm').disabled=s.ins==='no'}
- $('nv').textContent=M.length;const gr=[0,1,2,3].filter(i=>attivo(s,i));$('ala').hidden=gr.length<2;$('ala').innerHTML=gr.map(i=>`<button class="chip" type="button" data-a="${i}" aria-pressed="${sel[0]===i}">${an&&!i?'Prima ala':mb.bas&&!i?'Basi':SN[i]}</button>`).join('');$('vdW').hidden=ap!=='bat'||PIUM.includes(c.i);
+ $('nv').textContent=M.length;const gr=[0,1,2,3,4].filter(i=>attivo(s,i));$('ala').hidden=gr.length<2;$('ala').innerHTML=gr.map(i=>`<button class="chip" type="button" data-a="${i}" aria-pressed="${sel[0]===i}">${an&&!i?'Prima ala':mb.bas&&!i?'Basi':i===4&&s.iso==='pen'?'Penisola':SN[i]}</button>`).join('');$('vdW').hidden=ap!=='bat'||PIUM.includes(c.i);
  $('vani').innerHTML=M.map((x,i)=>`<button class="chip" type="button" data-v="${i}" aria-pressed="${sel[1]===i}">${i+1}. ${by(INT,x.i).n}</button>`).join('');
  $('sw_mu').style.backgroundColor=$('muro').value;$('sw_cu').style.backgroundColor=$('cc').value;$('asp').disabled=!by(LAC,pick('fin'));$('tnote').textContent=TNOTE[t];
  document.querySelectorAll('[data-c]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===$('muro').value))}
@@ -2341,6 +2364,7 @@ function summary(s,L){const t=s.tipo,sl=inc(t),nd=L.wings.reduce((a,g)=>a+g.door
  R.push(['Appoggio',{zoc:s.hb<20?'a terra':`zoccolo da ${s.hb} mm`,pie:`piedini da ${s.hb} mm`,sos:`sospeso, a ${s.hb} mm da terra`}[s.pie]]);
  if(s.pia!=='no')R.push(['Piano',`${PIANI[s.pia].n}, ${L.tp} mm`]);
  if(s.sopra==='pen')R.push(['Pensili',`${s.ph} × ${s.pd} mm, a ${s.pg} mm dal piano`]);if(s.sopra==='men')R.push(['Mensole',`due, profonde ${s.pd} mm`]);if(s.sopra==='spe')R.push(['Specchio','sopra il mobile']);
+ if(s.iso!=='no'){const g=L.wings.find(g=>g.id===4),f=k=>G4[4].some(x=>x.i===k);R.push([s.iso==='pen'?'Penisola':'Isola',`${s.iw} × ${s.idp+TA+g.ov} mm`+(s.iso==='pen'?`, a ${s.il<0?'sinistra':'destra'}`:`, passaggio ${s.ig} mm`)+(g.ov>=200?`, piano snack da ${g.ov} mm`:'')+(f('pco')?', con piano cottura':'')+(f('lvl')?', con lavello':'')])}
  if(s.col!=='no')R.push(['Colonne',`${s.cw} × ${s.ch} mm`]);if(s.lbo)R.push(['Lavabo',s.lbo>1?'due, in appoggio':'in appoggio']);
  R.push(['Ante',!nd?'nessuna':`${nd} ${s.ap==='sco'?'scorrevoli':'battenti'}, ${by(MOD,s.mod).n.toLowerCase()}${L.wings[0].sop?', con sopralzo':''}`]);
  if(D_.some(d=>d.kd==='vet'))R.push(['Vetro',txt('vetro').toLowerCase()+', di sicurezza']);
@@ -2363,7 +2387,7 @@ function summary(s,L){const t=s.tipo,sl=inc(t),nd=L.wings.reduce((a,g)=>a+g.door
  sumText=R.map(r=>r.join(': ')).join('\n');$('wa').href='https://wa.me/393206284663?text='+encodeURIComponent((rilievo(s).length?'Vorrei un rilievo sul posto per questo mobile\n':'Vorrei un preventivo per questo mobile\n')+sumText);
  para($('mis'),[t==='nic'||t==='mur'?'Misura larghezza e altezza in tre punti e inserisci la più piccola: i muri sono quasi sempre storti.':'',`Profondità utile dentro: circa ${Math.round(L.Dc-10)} mm.`,s.ap==='bat'&&dmax?`Davanti servono almeno ${Math.round(dmax/10)*10} mm liberi per aprire le ante${ncas?', o quanto la profondità per i cassetti':''}, più lo spazio per passare.`:s.ap==='sco'?'Le scorrevoli non occupano spazio davanti, ma si apre solo una parte alla volta.':'',t==='ang'&&`Nell'angolo resta chiuso uno spazio di circa ${s.D} × ${s.D} mm: con chi costruisce si può valutare come sfruttarlo.`]);
  const hd=Math.max(0,...D_.map(d=>Math.max(d.tl,d.tr)-d.b)),larg=Math.max(0,...bays.filter(b=>b.sh.length).map(b=>(b.b-b.a)/(b.div?2:1))),lavs=bays.filter(b=>b.m.i==='lav');
- para($('miw'),[L.Dc<530&&bays.some(b=>b.rod.length)&&'Profondità ridotta: le grucce vanno messe di fronte, su aste estraibili.',s.ap==='bat'&&hd>2400&&(sl||L.wings[0].sop?'Ante oltre 240 cm: servono raddrizzatori per tenerle dritte.':'Ante oltre 240 cm: servono raddrizzatori, oppure attiva il sopralzo.'),s.pie==='sos'&&'Mobile sospeso: serve una parete portante o rinforzata, da verificare prima di fissarlo.',s.sopra==='pen'&&'I pensili vanno fissati con barre adatte al tipo di muro.',s.mob==='cuc'&&'Acqua, scarico, gas e prese vanno rilevati prima di fissare le misure dei moduli.',G4[0].concat(s.col!=='no'?G4[3]:[]).some(x=>['for','lvs','fri'].includes(x.i))&&bays.some(b=>['for','lvs','fri'].includes(b.m.i)&&(b.b-b.a<560||L.Dc<550))&&'Per gli elettrodomestici da incasso servono circa 56 cm interni in larghezza e 55 in profondità.',!s.bas&&t==='lib'&&s.pie!=='sos'&&s.H>1200&&'Va fissato al muro contro il ribaltamento.',s.H>2800&&'Oltre 280 cm si supera la lunghezza dei pannelli più comuni: meglio dividere in due altezze.',larg>(s.mob==='lib'?850:950)&&nrip&&'Ripiani molto larghi: con peso sopra flettono. Aggiungi un vano o usa uno spessore maggiore.',lavs.some(b=>b.b-b.a<640||L.Dc<620)&&'Per la lavatrice servono circa 64 cm interni in larghezza e 62 in profondità.',tra(t)&&!s.bas&&!L.wings[0].sop&&'Va montato in piedi: sdraiato non si riesce ad alzare sotto questo soffitto.'],'warn');
+ para($('miw'),[L.Dc<530&&bays.some(b=>b.rod.length)&&'Profondità ridotta: le grucce vanno messe di fronte, su aste estraibili.',s.ap==='bat'&&hd>2400&&(sl||L.wings[0].sop?'Ante oltre 240 cm: servono raddrizzatori per tenerle dritte.':'Ante oltre 240 cm: servono raddrizzatori, oppure attiva il sopralzo.'),s.pie==='sos'&&'Mobile sospeso: serve una parete portante o rinforzata, da verificare prima di fissarlo.',s.sopra==='pen'&&'I pensili vanno fissati con barre adatte al tipo di muro.',s.iso==='iso'&&s.ig<900&&'Passaggio stretto: tra cucina e isola lascia almeno 90 cm, meglio 100-120.',s.iso!=='no'&&s.ov>300&&'Piano snack oltre 30 cm: servono staffe o un fianco che lo sostenga.',s.iso!=='no'&&G4[4].some(x=>x.i==='pco')&&'Piano cottura al centro: serve una cappa a soffitto o integrata nel piano.',s.iso!=='no'&&G4[4].some(x=>['pco','lvl','lvs'].includes(x.i))&&`Gli attacchi vanno portati sotto ${s.iso==='pen'?'la penisola':'l\'isola'}: si decide prima del pavimento.`,s.iso==='iso'&&t==='ang'&&s.iw+s.ig>s.W-s.D&&'L\'isola è lunga rispetto all\'angolo e sporge oltre la cucina: controlla lo spazio nella stanza.',s.mob==='cuc'&&'Acqua, scarico, gas e prese vanno rilevati prima di fissare le misure dei moduli.',G4[0].concat(s.col!=='no'?G4[3]:[]).some(x=>['for','lvs','fri'].includes(x.i))&&bays.some(b=>['for','lvs','fri'].includes(b.m.i)&&(b.b-b.a<560||L.Dc<550))&&'Per gli elettrodomestici da incasso servono circa 56 cm interni in larghezza e 55 in profondità.',!s.bas&&t==='lib'&&s.pie!=='sos'&&s.H>1200&&'Va fissato al muro contro il ribaltamento.',s.H>2800&&'Oltre 280 cm si supera la lunghezza dei pannelli più comuni: meglio dividere in due altezze.',larg>(s.mob==='lib'?850:950)&&nrip&&'Ripiani molto larghi: con peso sopra flettono. Aggiungi un vano o usa uno spessore maggiore.',lavs.some(b=>b.b-b.a<640||L.Dc<620)&&'Per la lavatrice servono circa 64 cm interni in larghezza e 62 in profondità.',tra(t)&&!s.bas&&!L.wings[0].sop&&'Va montato in piedi: sdraiato non si riesce ad alzare sotto questo soffitto.'],'warn');
  const Q=distinta(L);$('dist').tBodies[0].textContent='';Q.list.forEach(e=>{const r=$('dist').tBodies[0].insertRow();[e.n,`${e.d[0]} × ${e.d[1]} × ${e.d[2]}`,e.q].forEach(v=>r.insertCell().textContent=v)});
  const ar=Q.area;disText=Q.list.map(e=>`${e.q} × ${e.n}: ${e.d.join(' × ')}`).join('\n')+`\nPannelli struttura ${it(ar.cas||0)} m², ante e parti a vista ${it(ar.fro||0)} m², schienali ${it(ar.sch||0)} m²${ar.pia?`, piani ${it(ar.pia)} m²`:''}`;
  $('v8').textContent=`${it((ar.cas||0)+(ar.fro||0)+(ar.sch||0))} m²`;$('v1').textContent=by(TIPI,t).n;$('v0').textContent=mb.n;$('v9').textContent=[s.sopra!=='no'&&txt('sopra'),s.col!=='no'&&'Colonne'].filter(Boolean).join(', ')||'Niente';$('v2').textContent=R[2][1];$('v3').textContent=s.ap==='no'?'A giorno':`${txt('ap')}, ${by(MOD,s.mod).n.toLowerCase()}`;$('v4').textContent=finName(s);$('v5').textContent=plur(bays.length,'vano','vani');$('v6').textContent=by(MAN,s.man).n;$('v7').textContent=ac||'Nessuno'}
@@ -2373,23 +2397,26 @@ $('cpd').addEventListener('click',()=>copia('Distinta indicativa (mm)\n'+disText
 
 let update3=()=>{};
 function update(){sync();const s=St(),L=layout(s);summary(s,L);update3(s,L);}
-const NUMS=['w','h','d','w2','h2','hb','ph','pd','pg','cw','ch'];
+const NUMS=['iw','idp','ov','ig','w','h','d','w2','h2','hb','ph','pd','pg','cw','ch'];
 const panel=document.querySelector('.panel');
 panel.addEventListener('input',e=>{const id=e.target.id;if(e.target.name==='int')cur().i=e.target.value;else if(id==='vd')cur().d=e.target.value;else if(id==='vw')return;else if(NUMS.includes(id)){toccate=true;return}else if(id==='nome')return;update();if(e.target.name==='int')mostra()});
-panel.addEventListener('change',e=>{const id=e.target.id;if(id==='vw'){const v=Math.round(+e.target.value);cur().w=v?clamp(v,250,cur().i==='gin'?2400:1400):0;e.target.value=cur().w||'';update()}else if(NUMS.includes(id)){const s=St();$('w').value=s.W;$('h').value=s.H;$('d').value=s.D;$('w2').value=s.W2;$('h2').value=s.H2;$('hb').value=s.hb;$('ph').value=s.ph;$('pd').value=s.pd;$('pg').value=s.pg;$('cw').value=s.cw;$('ch').value=s.ch;update()}});
+panel.addEventListener('change',e=>{const id=e.target.id;if(id==='vw'){const v=Math.round(+e.target.value);cur().w=v?clamp(v,250,cur().i==='gin'?2400:1400):0;e.target.value=cur().w||'';update()}else if(NUMS.includes(id)){const s=St();$('w').value=s.W;$('h').value=s.H;$('d').value=s.D;$('w2').value=s.W2;$('h2').value=s.H2;$('hb').value=s.hb;$('ph').value=s.ph;$('pd').value=s.pd;$('pg').value=s.pg;$('cw').value=s.cw;$('ch').value=s.ch;$('iw').value=s.iw;$('idp').value=s.idp;$('ov').value=s.ov;$('ig').value=s.ig;update()}});
 let mostra=()=>{};
 $('vani').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b){sel[1]=+b.dataset.v;update();mostra()}});
 $('ala').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b){sel=[+b.dataset.a,0];update()}});
+/* piano cottura e lavello si spostano tra parete e isola, senza doppioni */
+function sposta(k,A,I){for(const q of['pco','lvl']){const i=I.findIndex(x=>x.i===q),a=A.findIndex(x=>x.i===q);if(k===q){if(a>=0)A[a].i='est';if(i<0){const m=Math.floor((I.length-1)/2);I[m].i=q;I[m].w=0}}else if(i>=0){I[i].i='est';if(a<0){let j=A.map(x=>x.i).lastIndexOf('est');if(j<0)j=A.map(x=>x.i).lastIndexOf('rip');if(j<0)j=A.length-1;A[j].i=q}}}}
+$('ifu').addEventListener('change',e=>{e.stopPropagation();sposta(e.target.value,G4[0],G4[4]);update()});$('ifu').addEventListener('input',e=>e.stopPropagation());
 $('piu').addEventListener('click',()=>{const M=G4[sel[0]],s=St(),w=largoG(s,sel[0]);if((w-T0)/(M.length+1)<250)return;M.forEach(x=>x.w=0);M.push({i:'rip',w:0,d:'std'});sel[1]=M.length-1;update()});
 $('meno').addEventListener('click',()=>{const M=G4[sel[0]],s=St(),w=largoG(s,sel[0]);if(M.length<2||(w-T0)/(M.length-1)>1250)return;M.forEach(x=>x.w=0);M.splice(sel[1],1);update()});
 $('tutti').addEventListener('click',()=>{const i=cur().i;G4[sel[0]].forEach(x=>x.i=i);update();mostra()});
 $('walls').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b){$('muro').value=b.dataset.c;update()}});
 /* esempi e lista salvata */
-const FIELDS=['ril','pie','hb','pia','lbo','sopra','ph','pd','pg','col','cw','ch','w','h','d','w2','h2','lato','ap','vetro','sop','cc','asp','cas','met','led','amm','ves','arr','pav','muro','cim','les','zsa','dis','ins','inm','fre','fsl','bug','lem','bin'],RAD=['mob','tipo','mod','fin','man'];
+const FIELDS=['ril','pie','hb','pia','lbo','sopra','ph','pd','pg','col','cw','ch','w','h','d','w2','h2','lato','ap','vetro','sop','cc','asp','cas','met','led','amm','ves','arr','pav','muro','cim','les','zsa','dis','ins','inm','fre','fsl','bug','lem','bin','iso','iw','idp','ov','ig','ils','sga'],RAD=['mob','tipo','mod','fin','man'];
 const puliti=a=>Array.isArray(a)&&a.length?a.slice(0,16).map(x=>({i:by(INT,x?.i)?x.i:'rip',w:clamp(+x?.w||0,0,2400),d:['std','spe','vet','vde','no'].includes(x?.d)?x.d:'std'})):null;
 const cfg=()=>{const o={};SET.forEach((k,i)=>o[k]=cop(G4[i]));RAD.forEach(k=>o[k]=pick(k));FIELDS.forEach(k=>o[k]=$(k).type==='checkbox'?$(k).checked:$(k).value);return o};
 function carica(o){RAD.forEach(k=>{const e=o[k]&&$(k+'_'+o[k]);if(e)e.checked=true});FIELDS.forEach(k=>{if(k in o)$(k).type==='checkbox'?$(k).checked=o[k]===true:$(k).value=o[k]});SET.forEach((k,i)=>G4[i]=puliti(o[k])||G4[i]);sel=[0,0];prevT=pick('tipo');prevM=pick('mob')}
-function apply(o){if(!o)return;carica(o.mob?{cim:'no',les:false,zsa:false,ins:'no',lem:'std',bin:false,...o}:{...BB,mob:'arm',...o});update()}
+function apply(o){if(!o)return;carica(o.mob?{cim:'no',les:false,zsa:false,ins:'no',lem:'std',bin:false,iso:'no',...o}:{...BB,mob:'arm',...o});update()}
 $('stili').innerHTML=STILI().map((x,i)=>`<button class="chip" type="button" data-s="${i}">${x[0]}</button>`).join('');
 $('stili').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b){toccate=false;apply(STILI()[b.dataset.s][1])}});
 let casa=[];try{const x=JSON.parse(localStorage.getItem('armadi-casa')||'[]');if(Array.isArray(x))casa=x.filter(d=>d&&d.c&&d.t)}catch(e){}
@@ -2620,6 +2647,12 @@ function fondi(rad){const gr=[];rad.traverse(o=>{if(o.isGroup||o===rad)gr.push(o
   l.forEach(o=>{o.updateMatrix();nm.getNormalMatrix(o.matrix);const g=o.geometry,p=g.attributes.position,n=g.attributes.normal,u=g.attributes.uv,c=p.count;for(let i=0;i<c;i++){v.fromBufferAttribute(p,i).applyMatrix4(o.matrix).toArray(P,(a+i)*3);v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize().toArray(N,(a+i)*3);U[(a+i)*2]=u.getX(i);U[(a+i)*2+1]=u.getY(i)}if(g.index)for(let i=0;i<g.index.count;i++)I[b++]=a+g.index.getX(i);else for(let i=0;i<c;i++)I[b++]=a+i;a+=c;g.dispose();G.remove(o)});
   const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(P,3));g.setAttribute('normal',new T.BufferAttribute(N,3));g.setAttribute('uv',new T.BufferAttribute(U,2));g.setIndex(new T.BufferAttribute(I,1));const o=new T.Mesh(g,l[0].material);o.castShadow=l[0].castShadow;o.receiveShadow=l[0].receiveShadow;o.renderOrder=l[0].renderOrder;o.visible=l[0].visible;G.add(o)})})}
 
+/* sgabello: solo scenografia */
+function sgabello(G,x,z,h,mm){const g=new T.Group();g.position.set(x,0,z);G.add(g);const r=172,p=[[.01,0],[r-22,0],[r-6,6],[r,18],[r-4,32],[r-20,40],[r*.5,34],[.01,32]].map(([a,b])=>new T.Vector2(a,b));add(g,new T.LatheGeometry(p,40),sgaM,0,h-40,0);
+ for(let i=0;i<4;i++){const a=Math.PI/4+i*Math.PI/2,A=new T.Vector3(Math.cos(a)*105,h-38,Math.sin(a)*105),B=new T.Vector3(Math.cos(a)*205,0,Math.sin(a)*205),d=new T.Vector3().subVectors(A,B),c=new T.CylinderGeometry(9,8,d.length(),14),m=add(g,c,mm);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize())}
+ const t=new T.TorusGeometry(171,6,10,44);t.rotateX(Math.PI/2);add(g,t,mm,0,h*.34,0)}
+const sgaM=keep(legnoV('rn',.6,.9));
+
 /* montaggio */
 let ombre=true,movers=[],open=0,target=0,box={W:2700,H:2400,D:600},last='',doorsG=[],mark=null,wingsG=[],LL=null;
 const free=g=>{g.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m&&m!==wallM&&m!==baseM&&!m.userData.keep)m.dispose()});g.clear()};
@@ -2627,7 +2660,7 @@ const plane=(w,h,x,y,z,ry,rx=0)=>{const m=add(wallG,new T.PlaneGeometry(w,h),wal
 function build(s,L){free(door);free(wallG);movers=[];doorsG=[];wingsG=[];seed=0;mark=null;LL=L;libri=[];const{W,H,D,tipo,c}=s;
  const fm=finMat(Object.assign({sup:'vero',trt:'ver'},s)),gm=glassMat(s.vetro),me=MET[s.met],mm=new T.MeshStandardMaterial({color:lin(me.c),metalness:me.m,roughness:me.r,envMapIntensity:1.2}),cm=casMat(s.cas);
  const R_={cas:cm,sch:cm,fro:fm,fia:fm,fas:fm,zoc:fm,mur:wallM,men:fm,pia:s.pia==='fin'||s.pia==='no'?fm:pianoM(s.pia)};
- L.wings.forEach(g=>{const G=new T.Group(),Dg=new T.Group();if(g.id===1){G.rotation.y=-c*Math.PI/2;G.position.set(c*W/2,0,D+RIE+g.w/2)}else G.position.x=g.x;door.add(G);wingsG[g.id]=G;
+ L.wings.forEach(g=>{const G=new T.Group(),Dg=new T.Group();if(g.id===1){G.rotation.y=-c*Math.PI/2;G.position.set(c*W/2,0,D+RIE+g.w/2)}else if(g.id===4){G.rotation.y=g.ry;G.position.set(g.px,0,g.pz)}else G.position.x=g.x;door.add(G);wingsG[g.id]=G;
   g.P.forEach(p=>{if(p.n==='Lesena'){lesena(G,fm,p.xa,p.xb,p.b(0),p.t(0),p.z0,p.z1,s.lem);return}const o=pz(G,R_[p.r],p.xa,p.xb,p.b,p.t,p.z0,p.z1,{h:p.xb-p.xa>100&&p.r!=='sch'&&p.r!=='fas'});o.userData.m=[g.id,p.k]});
   g.bay.forEach(b=>arredo(G,b,Object.assign({},s,{ap:g.ap}),g.Dc,cm,mm));
   if(g.foot==='pie'&&g.hb>=20){const n=Math.max(2,Math.ceil(g.w/1300)+1);for(let i=0;i<n;i++)for(const z of[50,g.D-50])add(G,new T.CylinderGeometry(15,10,g.hb,20),mm,-g.w/2+45+i*(g.w-90)/(n-1),g.hb/2,z)}
@@ -2652,8 +2685,9 @@ function build(s,L){free(door);free(wallG);movers=[];doorsG=[];wingsG=[];seed=0;
  if(s.mob==='tv'&&(s.sopra!=='pen'||s.pg>600)){const r=Math.min(1450,M0.w*.6,(s.sopra==='no'?9999:(s.pg-160))*1.77),h=r*.565,y=HP+Math.max(80,((s.sopra==='no'?1150:s.pg)-h)/2);pz(door,darkM,xm-r/2,xm+r/2,y,y+h,30,58);pz(door,keep(new T.MeshStandardMaterial({color:0x0b0d10,roughness:.12})),xm-r/2+8,xm+r/2-8,y+8,y+h-8,58,59)}
  if(s.sopra==='spe'){const r=Math.min(M0.w*.85,1400);pz(door,mm,xm-r/2-6,xm+r/2+6,HP+s.pg-156,HP+s.pg+650,4,20);pz(door,mirM,xm-r/2,xm+r/2,HP+s.pg-150,HP+s.pg+644,20,22)}
  for(let i=0;i<s.lbo;i++){const x=xm+(s.lbo>1?(i?1:-1)*M0.w/4:0),rr=Math.min(205,D*.4),p=[[.01,18],[.6,20],[.86,60],[1,130],[.95,130],[.8,62],[.5,30],[.01,28]].map(([a,b])=>new T.Vector2(a*rr,b-18));add(door,new T.LatheGeometry(p,48),cerM,x,HP,D/2+15);add(door,cyl(11,240,'y'),mm,x,HP+120,55);add(door,cyl(9,130,'z'),mm,x,HP+232,110)}
- if(s.mob==='cuc')L.wings.filter(g=>g.id<2).forEach(g=>g.bay.forEach(b=>{const G=wingsG[g.id],x=(b.a+b.b)/2,w=b.b-b.a;if(b.ki==='lvl'){const r=Math.min(w-40,760)/2;pz(G,acqM,x-r,x+r,H-2,H+4,75,D-65);pz(G,darkM,x-r+22,x+r-22,H+4,H+5,97,D-87);add(G,cyl(12,300,'y'),mm,x,H+150,52);add(G,cyl(10,190,'z'),mm,x,H+292,140)}
-  if(b.ki==='pco'||b.ki==='for'&&!L.wings.some(q=>q.id<2&&q.bay.some(y=>y.ki==='pco')))pz(G,darkM,x-Math.min(290,w/2),x+Math.min(290,w/2),H,H+6,60,D-50)}));
+ if(s.mob==='cuc')L.wings.filter(g=>g.id<2||g.id===4).forEach(g=>g.bay.forEach(b=>{const D=g.D,G=wingsG[g.id],x=(b.a+b.b)/2,w=b.b-b.a;if(b.ki==='lvl'){const r=Math.min(w-40,760)/2;pz(G,acqM,x-r,x+r,H-2,H+4,75,D-65);pz(G,darkM,x-r+22,x+r-22,H+4,H+5,97,D-87);add(G,cyl(12,300,'y'),mm,x,H+150,52);add(G,cyl(10,190,'z'),mm,x,H+292,140)}
+  if(b.ki==='pco'||b.ki==='for'&&!L.wings.some(q=>(q.id<2||q.id===4)&&q.bay.some(y=>y.ki==='pco')))pz(G,darkM,x-Math.min(290,w/2),x+Math.min(290,w/2),H,H+6,60,D-50)}));
+ {const g=L.wings.find(g=>g.id===4);if(g&&s.sga&&g.ov>=200){const G=wingsG[4],n=Math.max(1,Math.floor((s.iw-60)/620)),hs=clamp(H-270,440,780);for(let i=0;i<n;i++)sgabello(G,-s.iw/2+(i+.5)*s.iw/n,-TA-g.ov+40,hs,mm)}}
  if(s.sopra==='men'&&s.ves)for(let j=0;j<2;j++){let x=-M0.w/2+60+j*M0.w*.4,i=0;const e=x+M0.w*.35;while(x<e){const t=16+hash(i,j+40)*30,hb=170+hash(i+3,j+41)*80;libri.push([wingsG[0],x+t/2,H+s.pg+j*330+22+hb/2,s.pd/2,t-1.5,hb,Math.min(s.pd-30,170),hash(i*3+j,45)*LIBC.length|0]);x+=t;i++}}
  for(const G of new Set(libri.map(b=>b[0]))){const l=libri.filter(b=>b[0]===G),im=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshStandardMaterial({roughness:.85,envMapIntensity:.42}),l.length),m=new T.Matrix4(),q=new T.Quaternion();l.forEach((b,i)=>{im.setMatrixAt(i,m.compose(new T.Vector3(b[1],b[2],b[3]),q,new T.Vector3(b[4],b[5],b[6])));im.setColorAt(i,LIBC[b[7]])});im.castShadow=im.receiveShadow=true;im.raycast=()=>{};G.add(im)}
  /* stanza */
@@ -2668,7 +2702,7 @@ function build(s,L){free(door);free(wallG);movers=[];doorsG=[];wingsG=[];seed=0;
  /* luci interne */
  PL.forEach((l,i)=>{const g=L.wings[i%L.wings.length],G=wingsG[g.id],n=Math.ceil((PL.length-(i%L.wings.length))/L.wings.length),j=i/L.wings.length|0;l.intensity=s.led&&s.mob!=='cas'?.32:0;const v=new T.Vector3(((j+.5)/n-.5)*g.w,g.hb+(g.mt-g.hb)*.6,g.Dc-60);G.updateMatrixWorld(true);l.position.copy(G.localToWorld(v))});
  arreda(s,L);
- box={W,H,D,HT:L.HT,W2:tipo==='ang'?s.W2:0,tipo,c,sl:inc(tipo)?s.H2:0,nx:tipo==='nic'?260:tipo==='sot'?120:0};fondi(door);fondi(wallG);movers.forEach(m=>m(open));ombre=true;segna()}
+ box={io:L.io,W,H,D,HT:L.HT,W2:tipo==='ang'?s.W2:0,tipo,c,sl:inc(tipo)?s.H2:0,nx:tipo==='nic'?260:tipo==='sot'?120:0};fondi(door);fondi(wallG);movers.forEach(m=>m(open));ombre=true;segna()}
 function segna(){if(mark){mark.parent.remove(mark);mark=null}if(!LL)return;const g=LL.wings.find(q=>q.id===sel[0]),b=g&&g.bay[sel[1]];if(!b||!dentroV)return;const e=new T.EdgesGeometry(new T.BoxGeometry(b.x1-b.x0+6,b.top-g.hb+20,8));mark=new T.LineSegments(e,new T.LineBasicMaterial({color:0x4f46e5}));mark.position.set((b.x0+b.x1)/2,(b.top+g.hb)/2,g.Dc+6);const m2=new T.Group();m2.add(mark);const bar=add(m2,new T.BoxGeometry(b.x1-b.x0,14,10),new T.MeshBasicMaterial({color:0x4f46e5}),mark.position.x,g.hb-10,g.Dc-20,false);wingsG[sel[0]].add(m2);mark=m2}
 const PAVF={par:['par',1900,1900,'#c39a63',{roughness:.95}],spi:['spi',1900,1900,'#a87d45',{roughness:.95}],cem:['ce',2600,2600,'#a3a29e',{roughness:.9}]};
 function env(s){wallM.color.copy(lin(s.muro));if(floorM.userData.k!==s.pav&&PAVF[s.pav]){const q=PAVF[s.pav];floorM.map=foto(q[0]+'_c',q[1],q[2],q[3]);floorM.normalMap=foto(q[0]+'_n',q[1],q[2],'#8080ff',false);floorM.roughnessMap=foto(q[0]+'_r',q[1],q[2],'#aaaaaa',false);floorM.roughness=q[4].roughness;floorM.userData.k=s.pav;floorM.needsUpdate=true}
@@ -2684,7 +2718,7 @@ function pianta(x,z,h){const G=new T.Group();G.position.set(x,0,z);wallG.add(G);
  for(let q=0;q<3;q++){const a=q*2.2+.6,top=new T.Vector3(Math.cos(a)*h*.17,h*(.72+q*.07),Math.sin(a)*h*.14),mid=new T.Vector3(Math.cos(a)*h*.02,h*.45,Math.sin(a)*h*.03);tr(base,mid,h*.009,h*.007);tr(mid,top,h*.007,h*.003);for(let i=0;i<46;i++){const t=.2+i/46*.84,p=t<.5?base.clone().lerp(mid,t*2):mid.clone().lerp(top,Math.min(1.04,(t-.5)*2)),b=i*2.4+q,s=h*(.095+hash(i,q+3)*.055)*(1-Math.max(0,t-.8)*.6);L.push([p,b,s,.75+hash(i,q+8)*.85-t*.45,hash(i,q+12)])}}
  const im=new T.InstancedMesh(fogliaG.clone(),fogM,L.length),m=new T.Matrix4(),e=new T.Euler(),qt=new T.Quaternion(),cA=lin('#3f5a35'),cB=lin('#7d9a5a');L.forEach(([p,b,s,inc_,v],i)=>{e.set(inc_,b,0,'YXZ');im.setMatrixAt(i,m.compose(p,qt.setFromEuler(e),new T.Vector3(s*.72,s*1.3,s)));im.setColorAt(i,cA.clone().lerp(cB,v))});im.castShadow=im.receiveShadow=true;im.raycast=()=>{};G.add(im)}
 function quadro(x,y,z,w,h,k){const G=new T.Group();G.position.set(x,y,z);wallG.add(G);for(const q of[-1,1]){pz(G,cornM,q<0?-w/2:w/2-18,q<0?-w/2+18:w/2,-h/2,h/2,0,26);pz(G,cornM,-w/2+18,w/2-18,q<0?-h/2:h/2-18,q<0?-h/2+18:h/2,0,26,{h:1})}const c=mk(512,Math.round(512*h/w)),g=c.getContext('2d'),H=c.height;g.fillStyle='#f6f3ec';g.fillRect(0,0,512,H);const C=k?['#c98f6a','#e2c9a8','#7c8a74']:['#8d9a86','#d9c3a5','#b5674a'];g.save();g.beginPath();g.rect(70,70,372,H-140);g.clip();g.fillStyle='#efe6d8';g.fillRect(0,0,512,H);g.fillStyle=C[1];g.beginPath();g.arc(k?190:320,H*.36,95,0,7);g.fill();g.fillStyle=C[0];g.beginPath();g.moveTo(0,H*.62);g.bezierCurveTo(160,H*.44,300,H*.74,512,H*.55);g.lineTo(512,H);g.lineTo(0,H);g.fill();g.fillStyle=C[2];g.beginPath();g.moveTo(0,H*.78);g.bezierCurveTo(200,H*.64,330,H*.92,512,H*.72);g.lineTo(512,H);g.lineTo(0,H);g.fill();g.restore();const t=tex(c,1,1);const o=add(G,new T.PlaneGeometry(w-34,h-34),std({map:t,roughness:.9}),0,0,8);o.castShadow=false}
-function arreda(s,L){const{W,H,D,tipo,c}=s;if(!s.arr)return;const an=tipo==='ang',lat=an?-c:tipo==='man'||tipo==='sot'?-c:-1;
+function arreda(s,L){const{W,H,D,tipo,c}=s;if(!s.arr)return;const an=tipo==='ang',lat=an?-c:tipo==='man'||tipo==='sot'?-c:L.io&&L.io.pen?-L.io.q:-1;
  if(tipo!=='mur'){const dz=tipo==='nic'?D:0,ph=clamp(Math.max(L.HT*.62,1150),1150,1650);pianta(lat*(W/2+ph*.27+120),dz+ph*.27+90,ph)}
  if(!an&&s.mob!=='cuc'&&s.mob!=='bag'){const rw=clamp(W*.85,1200,2800),rz=D+620+rw*.28;const g=rbox(rw,rw*.56,11,14);g.rotateX(-Math.PI/2);uvmm(g);add(wallG,g,tapM,0,6,rz)}
  if(s.bas&&s.sopra==='no'&&s.mob!=='tv'&&s.col==='no'&&H<1500&&tipo==='lib'){const h=clamp(W*.42,420,820),y=H+h*.5+(s.mob==='com'?420:260);if(W>1300){quadro(-h*.42,y,2,h*.74,h,0);quadro(h*.42,y,2,h*.74,h,1)}else quadro(0,y,2,h*.74,h,0)}
@@ -2695,8 +2729,8 @@ const C=new T.PerspectiveCamera(30,1,40,40000),O=new T.OrbitControls(C,cv);O.ena
 const baseK=new T.Vector3(-3300,3300,3900);let n=0;
 let dirty=true,view='tre',photo=false,dentroV=false;
 function fit(){const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;R.setSize(w,h,false);C.aspect=w/h;const tv=Math.tan(T.MathUtils.degToRad(C.fov/2)),b=box,ang=b.W2>0,sx=ang||b.tipo==='man'||b.tipo==='sot'?-b.c:1,fr=view==='front';
- const tgt=new T.Vector3(0,b.HT/2-b.HT*.045,ang&&!fr?b.W2*.42:b.D/2),dir=fr?[0,.03,1]:ang?[sx*.62,.26,.8]:[sx*.48,.12,.86],ww=(b.W+2*b.nx)*(fr?1:.93)+(fr?0:ang?b.W2*.42:b.D*.5)+(ang?200:Math.min(320,140+b.W*.09)),d=Math.max((b.HT+130)*(h<520?1.56:1.34)/(2*tv),ww/(2*tv*C.aspect))+(fr?b.D:b.D*.8)+(ang?b.W2*.45:0);
- const e=Math.max(b.HT*.75+500,b.W/2+(b.W2||0)*.5+700),k=key.shadow.camera;key.target.position.set(0,b.HT*.4,ang?b.W2/2:0);key.position.copy(key.target.position).add(new T.Vector3(-sx*3300,3300,3900));Object.assign(k,{left:-e,right:e,top:e,bottom:-e,far:13000});k.updateProjectionMatrix();Object.assign(cielo.shadow.camera,{left:-e,right:e,top:e,bottom:-e,near:200,far:13000});cielo.shadow.camera.updateProjectionMatrix();cielo.target.position.copy(key.target.position);baseK.copy(key.position).sub(key.target.position);n=0;
+ const io=b.io,Z=io?io.z:b.D,tgt=new T.Vector3(io?io.x:0,b.HT/2-b.HT*(io?.1:.045),ang&&!fr?Math.max(b.W2,io?io.z:0)*.42:Z*(io?.44:.5)),dir=io&&!fr?[io.pen?-io.q*.6:sx*.5,.38,.8]:fr?[0,io?.14:.03,1]:ang?[sx*.62,.26,.8]:[sx*.48,.12,.86],ww=((io?io.w:b.W)+2*b.nx)*(fr?1:.93)+(fr?0:ang?b.W2*.42:Z*.5)+(ang?200:Math.min(320,140+b.W*.09)),d=Math.max((b.HT+130)*(h<520?1.56:1.34)/(2*tv),ww/(2*tv*C.aspect))+(fr?Z:Z*(io?.62:.8))+(ang?b.W2*.45:0);
+ const e=Math.max(b.HT*.75+500,(io?io.w:b.W)/2+Math.max(b.W2||0,io?io.z:0)*.5+700),k=key.shadow.camera;key.target.position.set(io?io.x:0,b.HT*.4,ang?b.W2/2:io?io.z*.45:0);key.position.copy(key.target.position).add(new T.Vector3(-sx*3300,3300,3900));Object.assign(k,{left:-e,right:e,top:e,bottom:-e,far:13000});k.updateProjectionMatrix();Object.assign(cielo.shadow.camera,{left:-e,right:e,top:e,bottom:-e,near:200,far:13000});cielo.shadow.camera.updateProjectionMatrix();cielo.target.position.copy(key.target.position);baseK.copy(key.position).sub(key.target.position);n=0;
  O.minDistance=Math.max(400,d*.3);O.maxDistance=d*1.6+500;O.target.copy(tgt);C.position.copy(tgt).addScaledVector(new T.Vector3(...dir).normalize(),d);C.near=Math.max(40,d/30);C.far=d+16000;C.updateProjectionMatrix();O.update();ombre=dirty=true}
 function setDentro(v){dentroV=v;$('int').setAttribute('aria-pressed',v);doorsG.forEach(g=>g.visible=!v);segna();ombre=dirty=true}
 function setView(v){view=v;document.querySelectorAll('.vb').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));fit()}
@@ -2825,6 +2859,10 @@ function capisci(frase,attesa){const t={v:norma(frase)},p={set:{},vuoi:[],via:[]
  if(via(/(senza|to(?:gli|lg)\w*|niente)( i| le| la)? (decori|decorazioni|cornice in alto|cimasa|lesen\w*)/)){S.cim='no';S.les=false;S.zsa=false}
  {const D=[...Object.keys(DIS2).filter(k=>!/^c10|foresta|man$/.test(k)).map(k=>[k,new RegExp('\\b'+k+'\\b')]),['c103',/\b0?103\b/],['c107',/\b0?107\b/],['inc',/\b0?101\b/],['dia',/\b0?102\b/],['ste',/\b0?104\b/],['liv',/\b0?105\b/],['zig',/\b0?106\b/],['foresta',/\bforesta\b/],['man',/\bman\b/],['tim',/timeline/],['ott',/ipnotic\w*/],['pal',/new york/],['tri',/abstract/],['cer',/\bsun\b/],['esp',/explosion/],['ram',/\bvita\b/],['str',/punt\w* a v|\bspina\b/],['zig',/zig ?zag/],['tim',/diagonali sfumate/],['dia',/diagonal\w*/],['ste',/stell\w*/],['ott',/romb\w*|ottagon\w*/],['ros',/roson\w*/],['tri',/triangol\w*/],['cer',/cerch\w*/],['int',/intrecci\w*/],['pal',/palazz\w*|skyline/],['cur',/linee curve/],['inc',/linee incrociate/],['mos',/mosaic\w*/],['liv',/curve di livello/],['rig',/righe verticali/],['ram',/ramett\w*|\bramo\b/],['ang',/fregi\w*/]];if(/vetr|decor|sabbiat/.test(t.v))for(const[k,r]of D)if(via(new RegExp('(con |a |decoro |il |le |i )*(?:'+r.source+')'))){S.dis=k;if(!/finestrat|ingles/.test(t.v)&&S.mod!=='fin'&&(cfg().mod!=='fin'||/\barmadi|\blibrer|\bcredenz|\bcucin/.test(t.v)))S.mod='vde';break}}
  if(via(/vetr\w* (satinat\w* )?(sabbiat\w*|decorat\w*|con (il )?(decor\w*|disegn\w*)|lavorat\w*)/))S.mod='vde';
+ {const n=v=>{const x=parseFloat(String(v).replace(',','.'));return Math.round(x<10?x*1000:x*10)};let m;if(via(/(senza|to(?:gli|lg)\w*|niente|no)( la| l'| l)? ?(penisola|isola)/)||attesa==='iso'&&/^\s*no\b/.test(t.v)&&via(/^\s*no\b[^.]*/))S.iso='no';
+  else if(m=via(/(?:con |anche |aggiungi |metti |voglio )*(?:una |un ?'? ?|la |l ?'? ?)?\b(penisola|isola)\b(?: (?:centrale|da|di|lunga|larga))*(?: (\d+(?:[.,]\d+)?)(?: ?(?:cm|m|metri|metro))?(?: ?(?:x|per) ?(\d+(?:[.,]\d+)?)(?: ?(?:cm|m|metri))?)?)?/)){S.iso=m[1]==='isola'?'iso':'pen';if(m[2])S.iw=n(m[2]);if(m[3])S.idt=n(m[3]);const k=via(/(?:con |e )?(?:il |un |la )?(piano cottura|fornell\w*|fuochi|lavell\w*|lavandin\w*)(?: (?:sull|nell|al|in)\w*(?: ?'? ?(?:isola|penisola|centro))?)?/);if(k)S.ifu=/lav/.test(k[1])?'lvl':'pco'}
+  else if(m=via(/(piano cottura|fornell\w*|fuochi|lavell\w*) (?:sull|nell|al|in)\w*(?: |')*centro/))S.ifu=/lav/.test(m[1])?'lvl':'pco';
+  if(via(/(piano |bancone |banco )?snack|sgabell\w*/)){S.sga=true;if(!S.ov)S.ov=300}}
  if(via(/binari\w* (a vista|country|rustic\w*)|(stile )?country|kit rustic\w*/)){S.bin=true;S.ap='sco'}
  {const m=t.v.match(/(cornic\w*|capitell\w*|frontone|lesen\w*|coprifil\w*)( in alto)? ?(?:mod\w*\.? ?|numero |n )([1-5])\b/);if(m){t.v=t.v.replace(m[0],' · ');if(/lesen|copri/.test(m[1])){S.les=true;S.lem='l'+m[3]}else S.cim='m'+m[3]}else if(via(/frontone intagliat\w*|capitell\w*/))S.cim='m1'}
  {const m=via(/(ant[ae] )?(a |all'|con )?(l')?ingles(?:in)?[ae]( (?:a |da |con )?(6|8|10)( vetri)?)?/);if(m){S.mod='fin';S.fsl=`Inglesina ${m[5]||6} vetri`}
@@ -2902,7 +2940,7 @@ const fasciaT=(s=St(),tot=prezzoDi(s))=>{const f=fascia(s,tot);return`${eur(f[0]
 
 function applica(p){const prima=cfg(),s0=St(),tot0=prezzoDi(s0),ril0=rilievo(s0),fatto=[],avvisi=[];let o=cfg();
  if(p.mob&&p.mob!==o.mob||p.mob&&!noto.has('mob')){const mb=by(MOB,p.mob),d=X(p.mob,{});o={...o,...BB,...cop1(d),mob:p.mob,tipo:p.set.tipo&&mb.t.includes(p.set.tipo)?p.set.tipo:'lib',muro:o.muro,pav:o.pav,cas:o.cas,asp:o.asp};
-  chiesti.clear();volte={};['tipo','w','h','w2','h2','ap','ints','vani','lbo','stile'].forEach(k=>noto.delete(k))}
+  chiesti.clear();volte={};['tipo','w','h','w2','h2','ap','ints','vani','lbo','stile','iso'].forEach(k=>noto.delete(k))}
  if(p.mob){noto.add('mob');fatto.push(by(MOB,p.mob).n.toLowerCase())}
  const mb=by(MOB,o.mob),S={...p.set};
  if(S.tipo){if(!mb.t.includes(S.tipo)){avvisi.push(`Per ${mb.n.toLowerCase()} la posizione “${by(TIPI,S.tipo).n.toLowerCase()}” non è prevista: ho lasciato ${by(TIPI,mb.t.includes(o.tipo)?o.tipo:'lib').n.toLowerCase()}.`);delete S.tipo}
@@ -2914,6 +2952,12 @@ function applica(p){const prima=cfg(),s0=St(),tot0=prezzoDi(s0),ril0=rilievo(s0)
  if(p.mensole){if(mb.bas)S.sopra='men';else p.vuoi.push('rip')}
  if(S.sopra&&S.sopra!=='no'&&!mb.bas){avvisi.push(`Sopra ${mb.n.toLowerCase()} non servono pensili: arriva già in alto.`);delete S.sopra}
  if(p.colonna&&mb.bas)S.col='dx';
+ if(S.iso||S.ifu||S.ov){if(o.mob!=='cuc'){avvisi.push('Isola e penisola si possono mettere solo nella cucina.');['iso','iw','idt','ifu','ov','sga'].forEach(k=>delete S[k])}
+  else{if(S.iso==='pen'&&o.tipo!=='lib'){avvisi.push('La penisola si può fare con la cucina a parete: qui posso mettere un\'isola.');delete S.iso;delete S.iw;delete S.idt}
+   if(S.iw!==undefined){if(S.iw<800||S.iw>4000)avvisi.push('Isola e penisola vanno da 80 cm a 4 metri di lunghezza.');else o.iw=S.iw}
+   if(S.idt){const ov=S.idt>=800?300:0;o.ov=ov;o.idp=clamp(S.idt-TA-ov,350,1000)}
+   if(S.iso)o.iso=S.iso;if(S.ov&&o.iso!=='no')o.ov=Math.max(+o.ov||0,S.ov);if(S.sga)o.sga=true;if(S.ifu&&o.iso!=='no')sposta(S.ifu,o.A,o.I);if(S.iso)noto.add('iso')}}
+ if(o.mob==='cuc'&&o.iso==='pen'&&o.tipo!=='lib'){o.iso='no';avvisi.push('La penisola si può fare solo con la cucina a parete, quindi l\'ho tolta. Se vuoi, metto un\'isola.')}
  if(S.lbo&&o.mob!=='bag')delete S.lbo;
  if(S.asp&&!by(LAC,S.fin||o.fin)){if(!S.fin)avvisi.push('Lucido, satinato e opaco valgono per i laccati: scegli prima un colore.');delete S.asp}
  if(S.pia&&(o.tipo==='mur'||inc(o.tipo)||o.tipo==='nic'&&!mb.bas)){avvisi.push('In questa posizione il piano sopra non serve.');delete S.pia}
@@ -2952,6 +2996,7 @@ function applica(p){const prima=cfg(),s0=St(),tot0=prezzoDi(s0),ril0=rilievo(s0)
  {const d=deco(s);if(d.c!=='no'&&S.cim)fatto.push(d.c==='arc'?'cornice con arco':d.c==='dri'?'cornice in alto':'cornice '+CIM[d.c]);if(d.l&&S.les)fatto.push('lesene '+LEM[s.lem]);if(s.bin&&S.bin)fatto.push('binario a vista');if(d.z&&S.zsa)fatto.push('zoccolo sagomato');if(S.cim==='no'&&(prima.cim!=='no'||prima.les||prima.zsa))fatto.push('senza decori')}
  if(S.fin||S.asp)fatto.push(finName(s).toLowerCase().replace(/\(#.*?\)/,'').trim());if(S.man||S.met)fatto.push(s.man==='nes'?'apertura a pressione':`${{gol:'maniglie a gola',lun:'maniglie a barra lunga',bar:'maniglie a barra corta',pom:'pomoli',pqu:'pomoli quadri',sta:'maniglie a staffa'}[s.man]} in ${MET[s.met].n}`);
  if(S.cas)fatto.push('interno '+(s.cas==='bia'?'bianco':CAS[s.cas].n));if(S.pia&&s.pia!=='no')fatto.push('piano in '+PIANI[s.pia].n);if('led'in S)fatto.push(S.led?'luci LED':'senza luci');if(S.amm)fatto.push('chiusura ammortizzata');if(S.sop){if($('sopW').hidden)avvisi.push('Qui il sopralzo non si può fare: servono ante battenti, soffitto dritto e almeno 210 cm di altezza.');else fatto.push('sopralzo')};
+ if(S.iso||S.ifu||S.ov){if(s.iso==='no')S.iso&&fatto.push('senza isola');else fatto.push(`${s.iso==='pen'?'penisola':'isola'} da ${it(s.iw/10,s.iw%10?1:0)} cm`+(z=>z.length?' con '+z.join(' e '):'')([S.ifu&&(S.ifu==='pco'?'piano cottura':'lavello'),L.wings.find(g=>g.id===4).ov>=200&&'piano snack'].filter(Boolean)))}
  if(S.pie)fatto.push({zoc:'con zoccolo',pie:'con piedini',sos:'sospeso a muro'}[s.pie]);if(S.sopra)fatto.push({no:'senza elementi sopra',pen:'pensili sopra',men:'due mensole sopra',spe:'specchio sopra'}[s.sopra]);if(S.col||p.colonna)fatto.push(s.col==='no'?'senza colonne':'colonna alta');if(S.lbo)fatto.push({0:'senza lavabo',1:'un lavabo',2:'due lavabi'}[s.lbo]);if(S.muro)fatto.push('muro cambiato');if(S.pav)fatto.push('pavimento cambiato');if(S.lato&&(inc(s.tipo)||s.tipo==='ang'))fatto.push('lato '+(s.c<0?'sinistro':'destro'));
  if(p.vuoi.includes('cas')&&nuovi.some(x=>x[0]==='cas')){const n=L.wings.filter(g=>g.id<2).reduce((a,g)=>a+g.bay.reduce((x,b)=>x+b.dr.length,0)+g.doors.filter(d=>d.fr==='dr').length,0);fatto.push(plur(n,'cassetto','cassetti'));if(p.ncas&&n!==p.ncas){avvisi.push(`Me ne hai chiesti ${p.ncas}: il numero esatto si sistema con l'azienda, l'ho messo nelle note.`);note.push(`cassetti desiderati: ${p.ncas}`)}}
  const tot=prezzoDi(s),r=rilievo(s).filter(x=>!ril0.includes(x));if(r.length)avvisi.push(ril0.length&&!p.mob?`Nel rilievo sul posto si controlla anche: ${r.join(', ')}.`:`Serve un rilievo sul posto (${r.join(', ')}).`);
@@ -2966,6 +3011,7 @@ function risparmi(s){const b=prezzoDi(s),c=[],put=(n,o)=>{const d=b-prezzoDi({..
  if(s.ap==='sco'&&!inc(s.tipo))put('Ante battenti al posto delle scorrevoli',{ap:'bat'});
  {const d=deco(s);if(d.c!=='no'||d.l||d.z)put('Senza cornice e lesene',{cim:'no',les:false,zsa:false})}
  if(s.ins!=='no'&&s.mod==='lis')put('Senza inserti',{ins:'no'});
+ if(s.iso!=='no')put(s.iso==='pen'?'Senza penisola':'Senza isola',{iso:'no'});
  if(s.mod!=='lis'&&s.ap!=='no')put('Ante lisce',{mod:'lis'});
  if(s.fin!=='li')put('Laminato effetto lino',{fin:'li'});if(['no','we','rt','mg','nn','nm','ns','tm','ci'].includes(s.fin))put('Rovere naturale',{fin:'rn'});if(s.asp!=='op'&&by(LAC,s.fin))put('Laccato opaco',{asp:'op'});
  if(['mar','pie','bia'].includes(s.pia))put('Piano in rovere',{pia:'leg'});
@@ -3010,6 +3056,7 @@ function prossima(){const s=St(),mb=by(MOB,s.mob),q=[
   s.mob==='arm'&&['ap','Come vuoi le ante? '+(inc(s.tipo)?'Con il soffitto inclinato si fanno battenti.':'Se davanti hai poco spazio, meglio scorrevoli.'),inc(s.tipo)?CH('Battenti','Senza ante'):CH('Battenti','Scorrevoli','Senza ante')],
   s.mob==='arm'&&['ints','Cosa ci devi mettere dentro? Puoi dirmi più cose insieme.',CH('Camicie e cassetti','Abiti lunghi','Scarpe','Maglioni','Va bene così')],
   s.mob==='cuc'&&['ints','Quali elettrodomestici vuoi integrare?',CH('Forno e frigorifero','Lavastoviglie','Lavatrice','Va bene così')],
+  s.mob==='cuc'&&['iso',s.tipo==='lib'?'Vuoi un\'isola o una penisola? Per l\'isola servono almeno 90 cm di passaggio.':'Vuoi anche un\'isola? Servono almeno 90 cm di passaggio.',s.tipo==='lib'?CH('Isola','Isola con piano cottura','Penisola','No, grazie'):CH('Isola','No, grazie')],
   s.mob==='bag'&&s.W>=1200&&['lbo','Uno o due lavabi?',CH('Un lavabo','Due lavabi')],
   decOk(s)&&s.ap!=='no'&&['stile','Che stile preferisci?',CH('Moderno','Classico con cornice e lesene')],
   ['fin','Che finitura ti piace?',CH('Rovere naturale','Noce','Mogano','Bianco','Salvia','Tortora','Consigliami')],
@@ -3043,7 +3090,7 @@ function rispondi(frase){const t=norma(frase),s=St();let m;
  if(p.budget&&vuota(p)||/spend\w* (di )?meno|risparmi|costa troppo|troppo car|piu economic|abbass\w* il prezzo/.test(t)&&vuota({...p,rel:0})){if(!mostraP())return[['L\'azienda ha scelto di non mostrare i prezzi: lo segno nella richiesta.'],CH('Prepara la richiesta')];return conBudget(p.budget)}
  for(const[r,f,n,c]of FAQ)if(r.test(t)&&(vuota(p)||n||/\?|differen|megli|cosa cambia|che cosa|resist|graffi|giust|serve/.test(t+frase))&&!(n===undefined&&!/\?|differen|megli|resist|graffi|puli|bambin|umid|acqua|chi|cosa|iva|misur|prezz|parlo|robot|preventivo/.test(t+frase))){if(n)note.push(n);const R=f().filter(Boolean);if(c)return[R,c()];const q=ancora();return[[...R,DOM(q)],q[1]]}
  if(/(quanto|che prezzo|prezzo)/.test(t)&&/cost|vien|verr|prezz|cambi|sarebbe/.test(t)){if(!mostraP())return[['L\'azienda preferisce darti il prezzo con un preventivo.'],CH('Prepara la richiesta')];
-  const k=Object.keys(p.set),facili=['fsl','bug','lem','bin','fre','ins','inm','dis','cim','les','zsa','fin','mod','man','met','cas','pia','led','asp','cc','vetro','ap'];if(k.length&&k.every(x=>facili.includes(x))&&vuota({...p,set:{},maniglia:0})){const z={...s,...p.set};if(z.ap==='sco'&&(inc(s.tipo)||!by(MAN,z.man).s))z.man='gol';if(z.ap==='sco'&&inc(s.tipo))return[['Con il soffitto inclinato le scorrevoli non si possono fare.']];const d=prezzoDi(z)-prezzoDi(s);return[[diffT('Questa scelta',d),['pr',`Il mobile verrebbe ${fasciaT(z)}.`]],[['Sì, applica',()=>dopo(applica(p))],['Lascia così',()=>{const q=prossima();return[['Va bene, resta com\'è.',q[0]],q[1]]}]]]}
+  const k=Object.keys(p.set),facili=['iso','iw','idt','ifu','ov','sga','fsl','bug','lem','bin','fre','ins','inm','dis','cim','les','zsa','fin','mod','man','met','cas','pia','led','asp','cc','vetro','ap'];if(k.length&&k.every(x=>facili.includes(x))&&vuota({...p,set:{},maniglia:0})){const z={...s,...p.set};if(z.ap==='sco'&&(inc(s.tipo)||!by(MAN,z.man).s))z.man='gol';if(z.ap==='sco'&&inc(s.tipo))return[['Con il soffitto inclinato le scorrevoli non si possono fare.']];const d=prezzoDi(z)-prezzoDi(s);return[[diffT('Questa scelta',d),['pr',`Il mobile verrebbe ${fasciaT(z)}.`]],[['Sì, applica',()=>dopo(applica(p))],['Lascia così',()=>{const q=prossima();return[['Va bene, resta com\'è.',q[0]],q[1]]}]]]}
   if(vuota(p)&&!pronte()){const q=ancora();return[['Per darti una fascia di prezzo mi bastano il mobile e le misure.',DOM(q)],q[1]]}
   if(vuota(p)){const r=rilievo(s);return[[['pr',`Così com'è: ${fasciaT()}, IVA inclusa.`],`È una fascia indicativa${mio()?'':' con prezzi dimostrativi'}. Trasporto e montaggio sono esclusi${r.length?', e serve il rilievo sul posto':''}.`],CH('Come posso spendere meno?','Prepara la richiesta')]}}
  if(p.fuori&&vuota({...p})){note.push('richiesto anche: '+p.fuori);return[[`Qui non posso configurare “${p.fuori}”: ho armadi, librerie, cucine, mobili bagno e simili. L'ho segnato, così l'azienda ti dice se lo fa.`],CH('Armadio','Libreria','Cucina')]}
